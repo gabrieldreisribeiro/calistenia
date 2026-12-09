@@ -1,13 +1,19 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Icone } from '../components/Icone'
 import { Topo } from '../components/ui'
+import { db } from '../db'
+import { minutos, sigla, tempoTreino } from '../lib/plano'
 import { useProgresso } from '../lib/exercicios'
 import { duracaoSessao } from '../lib/sessao'
 import { dataISO, duracao, hoje, inicioSemana, r1 } from '../lib/util'
 
 export default function Historico() {
   const { sessoes } = useProgresso()
+  const treinos = useLiveQuery(() => db.treinos.orderBy('criado').toArray(), []) ?? []
+  const medias = treinos.map(t => ({ t, ...tempoTreino(t, sessoes) })).filter(m => m.real)
   const [mes, setMes] = useState(() => { const d = new Date(); d.setDate(1); return d })
   const ord = [...sessoes].sort((a, b) => b.inicio - a.inicio)
 
@@ -46,9 +52,9 @@ export default function Historico() {
 
       <div className="card mt">
         <div className="entre">
-          <button className="btn mini" onClick={() => setMes(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))}>‹</button>
-          <b style={{ textTransform: 'capitalize' }}>{mes.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b>
-          <button className="btn mini" onClick={() => setMes(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))}>›</button>
+          <button className="btn icone fantasma" aria-label="Mês anterior" style={{ transform: 'scaleX(-1)' }} onClick={() => setMes(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))}><Icone nome="chevron" /></button>
+          <b>{mes.toLocaleDateString('pt-BR', { month: 'long' }).replace(/^./, c => c.toUpperCase())} {mes.getFullYear()}</b>
+          <button className="btn icone fantasma" aria-label="Próximo mês" onClick={() => setMes(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))}><Icone nome="chevron" /></button>
         </div>
         <div className="cal mt">
           {['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((d, i) => <div key={'h' + i} style={{ background: 'none' }}>{d}</div>)}
@@ -60,7 +66,25 @@ export default function Historico() {
         </div>
       </div>
 
-      <div className="card">
+      {medias.length > 0 && (
+        <>
+          <div className="secao">Tempo médio por treino</div>
+          <div className="card lista" style={{ padding: '4px 16px' }}>
+            {medias.map(m => (
+              <div key={m.t.id} className="item">
+                <span className="sigla">{sigla(m.t)}</span>
+                <div className="cresce" style={{ minWidth: 0 }}>
+                  <div className="trunc">{m.t.nome}</div>
+                  <div className="sub peq">feito {m.vezes}×</div>
+                </div>
+                <b className="num">{minutos(m.seg)}</b>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      {sessoes.length > 0 && <div className="card">
         <h3>Horas treinadas por semana</h3>
         <div style={{ height: 180 }}>
           <ResponsiveContainer>
@@ -72,9 +96,9 @@ export default function Historico() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </div>}
 
-      <h2>Treinos</h2>
+      <div className="secao">Treinos feitos</div>
       <div className="card">
         {ord.map(s => (
           <Link key={s.id} to={'/treino/historico/' + s.id} className="item">

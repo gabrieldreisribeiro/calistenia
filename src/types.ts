@@ -35,6 +35,8 @@ export interface Treino {
   nome: string
   itens: ItemTreino[]
   criado: number
+  /** dias da semana em que ele entra no plano (0 = segunda … 6 = domingo); vazio = sem dia fixo */
+  dias?: number[]
 }
 
 export interface Serie {
@@ -150,4 +152,6 @@ export interface Config {
   falar: boolean
   aguaMeta: number
   ultimoBackup?: number
+  /** desde quando o plano semanal atual vale (para contar as semanas até trocar de treino) */
+  planoInicio?: string
 }

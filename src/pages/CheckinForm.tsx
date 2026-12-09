@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { FotoBlob } from '../components/FotoBlob'
+import { Icone } from '../components/Icone'
 import { Topo } from '../components/ui'
 import { db, salvarConfig, useConfig } from '../db'
 import { semanaAtual } from '../lib/checkin'
@@ -75,8 +76,15 @@ export default function CheckinForm() {
   const cat = imcCategoria(valorImc)
 
   return (
-    <div>
-      <Topo titulo={id ? 'Editar check-in' : 'Check-in semanal'} voltar />
+    <div style={{ paddingBottom: 70 }}>
+      <Topo titulo={id ? 'Editar check-in' : 'Check-in semanal'} voltar direita={id && (
+        <button className="btn icone fantasma" style={{ color: 'var(--vermelho)' }} aria-label="Apagar check-in" onClick={async () => {
+          if (!confirm('Apagar este check-in e as fotos?')) return
+          await db.fotos.where('checkinId').equals(id).delete()
+          await db.checkins.delete(id)
+          nav('/evolucao', { replace: true })
+        }}><Icone nome="lixo" tam={20} /></button>
+      )} />
       {cfg.inicio && <p className="sub">Semana {semanaAtual(cfg.inicio, c.data ?? hoje()) + 1} desde o início ({cfg.inicio.split('-').reverse().join('/')})</p>}
 
       <div className="card">
@@ -87,8 +95,7 @@ export default function CheckinForm() {
             <div key={t.t} className="centro">
               <FotoBlob blob={fotos[t.t]} alt={t.nome} onClick={() => inputs.current[t.t]?.click()} />
               <input ref={el => { inputs.current[t.t] = el }} type="file" accept="image/*" hidden onChange={e => escolherFoto(t.t, e.target.files?.[0])} />
-              <div className="peq sub">{t.nome.replace('📷 ', '')}</div>
-              {fotos[t.t] && <button className="btn mini fantasma" onClick={() => setFotos(f => ({ ...f, [t.t]: undefined }))}>remover</button>}
+              {fotos[t.t] && <button className="btn mini fantasma" onClick={() => setFotos(f => ({ ...f, [t.t]: undefined }))}>{t.nome}: tirar</button>}
             </div>
           ))}
         </div>
@@ -120,15 +127,9 @@ export default function CheckinForm() {
         <label className="campo mt">Observações<textarea rows={2} value={c.obs ?? ''} onChange={e => set({ obs: e.target.value })} /></label>
       </div>
 
-      <button className="btn pri gg bloco" onClick={salvar} disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar check-in'}</button>
-      {id && (
-        <button className="btn perigo bloco mt" onClick={async () => {
-          if (!confirm('Apagar este check-in e as fotos?')) return
-          await db.fotos.where('checkinId').equals(id).delete()
-          await db.checkins.delete(id)
-          nav('/evolucao', { replace: true })
-        }}>Apagar check-in</button>
-      )}
+      <div className="rodape-fixo">
+        <button className="btn pri gg bloco" onClick={salvar} disabled={salvando}>{salvando ? 'Salvando…' : 'Salvar check-in'}</button>
+      </div>
     </div>
   )
 }

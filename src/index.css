@@ -210,3 +210,23 @@ button.item.item-btn:last-child { border-bottom: 0; }
 .atencao b { color: var(--amarelo); font-size: 0.8rem; text-transform: uppercase; letter-spacing: .06em; }
 .thumb { width: 46px; height: 46px; flex: none; border-radius: 10px; object-fit: cover; background: var(--card2); }
 .thumb.vazio { display: grid; place-items: center; color: var(--sub); }
+
+/* plano semanal */
+.plano { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+.plano-dia { appearance: none; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0; border-radius: 12px; background: var(--card); border: 1px solid var(--borda); color: var(--sub); }
+.plano-letra { font-size: 0.7rem; font-weight: 500; }
+.plano-treino { font-size: 1rem; font-weight: 700; color: var(--sub); min-height: 1.2em; }
+.plano-dia.tem .plano-treino { color: var(--texto); }
+.plano-dia.hoje { border-color: var(--pri); }
+.plano-dia.hoje .plano-letra { color: var(--pri); font-weight: 700; }
+.sigla { width: 38px; height: 38px; flex: none; border-radius: 10px; background: var(--card2); display: grid; place-items: center; font-weight: 700; font-size: 0.95rem; }
+.dias-chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.dias-chips .chip { padding: 9px 0; text-align: center; font-size: 0.78rem; }
+.caixa { width: 22px; height: 22px; flex: none; border-radius: 6px; border: 1.5px solid var(--borda-forte); display: grid; place-items: center; color: var(--pri-txt); }
+.caixa.on { background: var(--pri); border-color: var(--pri); }
+.caixa .ic { stroke-width: 3; }
+.dia i small { font-size: 0.72rem; font-weight: 700; font-style: normal; color: var(--sub); }
+.dia.hoje i small { color: var(--texto); }
+.ed-item { padding: 12px 0; border-bottom: 1px solid var(--borda); }
+.rodape-fixo { position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); padding: 10px 20px; background: linear-gradient(transparent, var(--bg) 14px); z-index: 15; max-width: 640px; margin: 0 auto; }
+.sub .ic { vertical-align: -2px; }
