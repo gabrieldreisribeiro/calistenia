@@ -8,9 +8,9 @@ import { comprimirImagem, hoje, imc, imcCategoria, r1, uid } from '../lib/util'
 import type { Checkin, TipoFoto } from '../types'
 
 const TIPOS: { t: TipoFoto; nome: string }[] = [
-  { t: 'frente', nome: '📷 Frente' },
-  { t: 'lado', nome: '📷 Lado' },
-  { t: 'costas', nome: '📷 Costas' },
+  { t: 'frente', nome: 'Frente' },
+  { t: 'lado', nome: 'Lado' },
+  { t: 'costas', nome: 'Costas' },
 ]
 
 const MEDIDAS: { k: keyof Checkin; nome: string }[] = [

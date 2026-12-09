@@ -48,7 +48,7 @@ export default function Alimentos() {
         </div>
         {lista.map(a => (
           <div key={a.id} className="item peq num" onClick={() => setSel(a)} style={{ cursor: 'pointer' }}>
-            <span className="cresce">{a.nome}{a.custom ? ' ✏️' : ''}</span>
+            <span className="cresce">{a.nome}{a.custom ? ' · próprio' : ''}</span>
             <span style={{ width: 44, textAlign: 'right' }}>{r0(a.kcal)}</span>
             <span style={{ width: 34, textAlign: 'right', color: 'var(--verde)' }}>{r1(a.p)}</span>
             <span style={{ width: 34, textAlign: 'right', color: 'var(--azul)' }}>{r1(a.c)}</span>
@@ -77,7 +77,7 @@ function DetalheAlimento({ a }: { a: Alimento }) {
         ))}
       </div>
       <p className="sub peq mt">Valor 0 na TACO pode significar “traço” ou “não analisado”.</p>
-      {a.custom && <Link className="btn bloco mt" to={'/dieta/alimentos/editar/' + a.id}>✏️ Editar alimento</Link>}
+      {a.custom && <Link className="btn bloco mt" to={'/dieta/alimentos/editar/' + a.id}>Editar alimento</Link>}
     </div>
   )
 }

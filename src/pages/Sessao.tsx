@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { ExercicioInfo } from '../components/ExercicioInfo'
+import { Icone } from '../components/Icone'
 import { SeletorExercicio } from '../components/SeletorExercicio'
 import { Barra, Modal, Stepper } from '../components/ui'
 import { db, salvarConfig, useConfig } from '../db'
@@ -59,6 +60,7 @@ function SessaoAtiva({ s }: { s: TSessao }) {
   const [verInfo, setVerInfo] = useState(false)
   const [addEx, setAddEx] = useState(false)
   const [confirmar, setConfirmar] = useState(false)
+  const [verLista, setVerLista] = useState(false)
   const [ouvido, setOuvido] = useState('')
   const [erroVoz, setErroVoz] = useState('')
 
@@ -173,164 +175,153 @@ function SessaoAtiva({ s }: { s: TSessao }) {
     fala('Treino encerrado. Mandou bem!')
   }
 
-  const corFase = s.fase === 'execucao' ? ' fase-exec' : s.fase === 'descanso' ? ' fase-desc' : ''
   const un = ex?.tipo === 'tempo' ? 's' : ' reps'
+  const feitasTotal = s.itens.reduce((a, i) => a + i.feitas.length, 0)
+  const seriesTotal = s.itens.reduce((a, i) => a + i.series, 0)
+  const ajusteUltima = ultimaSerie && exUltima?.tipo === 'reps' && (
+    <div className="entre mt">
+      <span className="sub">Reps da última série</span>
+      <Stepper valor={ultimaSerie.valor} mudar={v => ajustarUltima(s, v)} />
+    </div>
+  )
 
   return (
-    <div>
-      {/* cabeçalho */}
-      <div className="entre" style={{ marginBottom: 10 }}>
-        <div className="cresce">
-          <div className="sub peq trunc">{s.nome}</div>
-          <div className="grande num">{relogio((agora - s.inicio) / 1000)}</div>
-        </div>
+    <div className="foco">
+      {/* topo: nome, tempo total, voz, sair */}
+      <div className="entre">
+        <span className="sub trunc cresce">{s.nome}</span>
+        <span className="num" style={{ fontWeight: 600 }}>{relogio((agora - s.inicio) / 1000)}</span>
         {vozSuportada() && (
-          <button className={'btn mini' + (cfg.voz ? ' vermelho' : '')} onClick={() => salvarConfig({ voz: !cfg.voz })}>
-            🎤 {cfg.voz ? 'Ouvindo' : 'Voz'}
+          <button className={'btn icone fantasma' + (cfg.voz ? ' ouvindo' : '')} aria-label="Comandos de voz" onClick={() => salvarConfig({ voz: !cfg.voz })}>
+            <Icone nome="microfone" />
           </button>
         )}
-        <button className="btn mini perigo" onClick={() => setConfirmar(true)}>Encerrar</button>
+        <button className="btn icone fantasma" aria-label="Encerrar treino" onClick={() => setConfirmar(true)}><Icone nome="fechar" /></button>
       </div>
       {cfg.voz && (
-        <p className="peq sub" style={{ marginTop: -4 }}>
-          <span className="voz-ind">ouvindo</span> diga: <i>começar</i>, <i>parar</i>, <i>pular</i>, <i>fiz 12</i>, <i>encerrar treino</i>
-          {ouvido && <> · ouvi: “{ouvido}”</>}
+        <p className="peq sub" style={{ margin: 0 }}>
+          <span className="voz-ind">ouvindo</span> “começar”, “parar”, “pular”, “fiz 12”{ouvido && <> · ouvi: “{ouvido}”</>}
         </p>
       )}
       {erroVoz && <p className="peq" style={{ color: 'var(--vermelho)' }}>{erroVoz}</p>}
+      <div className="barra" style={{ marginTop: 10 }}><div style={{ width: (seriesTotal ? (feitasTotal / seriesTotal) * 100 : 0) + '%' }} /></div>
 
-      {/* sem exercícios */}
-      {!s.itens.length && (
-        <div className="card centro">
-          <p>Treino livre: adicione o primeiro exercício.</p>
-          <button className="btn pri bloco mt" onClick={() => setAddEx(true)}>+ Adicionar exercício</button>
-        </div>
-      )}
+      <div className="foco-meio">
+        {!s.itens.length && (
+          <>
+            <div className="titulo-heroi">Treino livre</div>
+            <p className="sub">Adicione o primeiro exercício.</p>
+          </>
+        )}
 
-      {/* exercício atual */}
-      {item && ex && !acabou && (
-        <div className={'card' + corFase}>
-          <div className="entre">
-            <div className="cresce">
-              <h2 style={{ margin: 0 }}>{ex.nome}</h2>
-              <div className="sub">
-                Série {Math.min(item.feitas.length + 1, item.series)} de {item.series} · meta {item.alvo}{un}
-              </div>
-            </div>
-            <button className="btn mini" onClick={() => setVerInfo(true)}>ℹ️ Execução</button>
-          </div>
-          {ex.prepara.length > 0 && (
-            <p className="peq sub">🚀 Te prepara para: {ex.prepara.map(id => mapa.get(id)?.nome).filter(Boolean).join(', ')}</p>
-          )}
+        {acabou && (
+          <>
+            <div className="rotulo">Concluído</div>
+            <div className="titulo-heroi">Todas as séries feitas</div>
+            <p className="sub">{feitasTotal} séries em {relogio((agora - s.inicio) / 1000)}</p>
+            {ajusteUltima}
+          </>
+        )}
 
-          {s.fase === 'pronto' && (
-            <div className="mt">
-              <button className="btn pri gg bloco" onClick={acoes.iniciar}>▶ INICIAR SÉRIE</button>
-            </div>
-          )}
-
-          {s.fase === 'execucao' && (
-            <div className="mt col">
-              <div className="centro">
-                <div className="sub peq">{ex.tipo === 'tempo' ? 'segurando' : 'tempo da série'}</div>
-                <div className="enorme" style={{ color: 'var(--pri)' }}>{relogio(decorrido)}</div>
-                {ex.tipo === 'tempo' && <div className="mt"><Barra valor={decorrido} max={item.alvo} /></div>}
-              </div>
-              {ex.tipo === 'reps' && (
-                <div className="toque" onClick={acoes.tocar}>
-                  <div className="enorme">{reps}</div>
-                  <div className="sub">toque a cada repetição</div>
-                </div>
-              )}
-              <button className="btn vermelho gg bloco" onClick={acoes.parar}>⏹ TERMINEI A SÉRIE</button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* descanso */}
-      {s.fase === 'descanso' && (
-        <div className="card fase-desc">
-          <div className="centro">
-            <div className="sub">descanso</div>
+        {s.fase === 'descanso' && !acabou && (
+          <>
+            <div className="rotulo">Descanso</div>
             <div className="enorme" style={{ color: 'var(--azul)' }}>{relogio(Math.max(0, restante))}</div>
-            <div className="mt"><Barra valor={s.descansoAlvo - restante} max={s.descansoAlvo} cor="var(--azul)" /></div>
-          </div>
-          <div className="grade3 mt">
-            <button className="btn" onClick={() => ajustarDescanso(s, -15)}>−15s</button>
-            <button className="btn azul" onClick={acoes.pular}>Pular ⏭</button>
-            <button className="btn" onClick={() => ajustarDescanso(s, 15)}>+15s</button>
-          </div>
-          {ultimaSerie && exUltima && exUltima.tipo === 'reps' && (
-            <div className="entre mt">
-              <span className="sub">Reps da última série ({exUltima.nome}):</span>
-              <Stepper valor={ultimaSerie.valor} mudar={v => ajustarUltima(s, v)} />
-            </div>
-          )}
-          {item && ex && !acabou && <p className="sub mt">Próximo: <b>{ex.nome}</b> · série {item.feitas.length + 1} de {item.series}</p>}
-        </div>
-      )}
+            <div className="barra mt"><div style={{ width: Math.min(100, ((s.descansoAlvo - restante) / (s.descansoAlvo || 1)) * 100) + '%', background: 'var(--azul)' }} /></div>
+            {item && ex && <p className="sub mt">A seguir: <b style={{ color: 'var(--texto)' }}>{ex.nome}</b> · série {item.feitas.length + 1} de {item.series}</p>}
+            {ajusteUltima}
+          </>
+        )}
 
-      {acabou && (
-        <div className="card destaque centro">
-          <h2>🎉 Todos os exercícios concluídos!</h2>
-          {ultimaSerie && exUltima?.tipo === 'reps' && (
-            <div className="entre mt">
-              <span className="sub">Reps da última série:</span>
-              <Stepper valor={ultimaSerie.valor} mudar={v => ajustarUltima(s, v)} />
+        {item && ex && !acabou && s.fase !== 'descanso' && (
+          <>
+            <div className="rotulo">Exercício {s.idx + 1} de {s.itens.length}</div>
+            <div className="titulo-heroi">{ex.nome}</div>
+            <div className="pontos">
+              {Array.from({ length: item.series }, (_, i) => <i key={i} className={i < item.feitas.length ? 'on' : i === item.feitas.length ? 'atual' : ''} />)}
             </div>
-          )}
-          <div className="grade2 mt">
-            <button className="btn" onClick={() => setAddEx(true)}>+ Exercício</button>
-            <button className="btn pri" onClick={() => setConfirmar(true)}>Encerrar treino</button>
-          </div>
-        </div>
-      )}
+            <div className="sub">Série {Math.min(item.feitas.length + 1, item.series)} de {item.series} · meta {item.alvo}{un}</div>
+            <button className="link" style={{ marginTop: 6 }} onClick={() => setVerInfo(true)}>Como fazer</button>
 
-      {/* lista de exercícios da sessão */}
-      {s.itens.length > 0 && (
-        <>
-          <h2>Exercícios do treino</h2>
-          <div className="card">
-            {s.itens.map((it, i) => {
-              const e = mapa.get(it.exId)
-              const atual = i === s.idx && !acabou
-              return (
-                <div key={i} className="item" style={{ alignItems: 'flex-start', opacity: itemCompleto(s, i) && !atual ? 0.6 : 1 }}>
-                  <div className="cresce" onClick={() => irPara(s, i)} style={{ cursor: 'pointer' }}>
-                    <div style={{ fontWeight: atual ? 700 : 400, color: atual ? 'var(--pri)' : undefined }}>
-                      {itemCompleto(s, i) ? '✅ ' : atual ? '▶ ' : ''}{e?.nome ?? it.exId}
-                    </div>
-                    <div className="sub peq">
-                      {it.feitas.length}/{it.series} séries · meta {it.alvo}{e?.tipo === 'tempo' ? 's' : ''}
-                    </div>
-                    {it.feitas.length > 0 && (
-                      <div className="linha wrap" style={{ gap: 4, marginTop: 4 }}>
-                        {it.feitas.map((f, j) => (
-                          <span key={j} className="tag" onClick={ev => { ev.stopPropagation(); if (confirm('Apagar esta série?')) removerSerie(s, i, j) }}>
-                            {f.valor}{e?.tipo === 'tempo' ? 's' : ''}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <Stepper valor={it.series} mudar={v => mudarSeries(s, i, v)} min={1} />
+            {s.fase === 'execucao' && (
+              ex.tipo === 'reps' ? (
+                <div className="toque mt" onClick={acoes.tocar}>
+                  <div className="enorme">{reps}</div>
+                  <div className="sub">toque a cada repetição · {relogio(decorrido)}</div>
+                </div>
+              ) : (
+                <div className="mt">
+                  <div className="enorme" style={{ color: 'var(--pri)' }}>{relogio(decorrido)}</div>
+                  <div className="mt"><Barra valor={decorrido} max={item.alvo} /></div>
                 </div>
               )
-            })}
+            )}
+          </>
+        )}
+      </div>
+
+      {/* ação principal sempre no mesmo lugar */}
+      <div className="foco-base">
+        {!s.itens.length && <button className="btn pri gg bloco" onClick={() => setAddEx(true)}>Adicionar exercício</button>}
+        {acabou && (
+          <div className="grade2">
+            <button className="btn gg" onClick={() => setAddEx(true)}>+ Exercício</button>
+            <button className="btn pri gg" onClick={() => setConfirmar(true)}>Encerrar</button>
           </div>
-          <button className="btn bloco" onClick={() => setAddEx(true)}>+ Adicionar exercício</button>
-        </>
-      )}
+        )}
+        {!acabou && s.fase === 'descanso' && (
+          <div className="grade3">
+            <button className="btn gg" onClick={() => ajustarDescanso(s, -15)}>−15s</button>
+            <button className="btn azul gg" onClick={acoes.pular}>Pular</button>
+            <button className="btn gg" onClick={() => ajustarDescanso(s, 15)}>+15s</button>
+          </div>
+        )}
+        {!acabou && item && s.fase === 'pronto' && <button className="btn pri gg bloco" onClick={acoes.iniciar}>Iniciar série</button>}
+        {!acabou && item && s.fase === 'execucao' && <button className="btn vermelho gg bloco" onClick={acoes.parar}>Terminei a série</button>}
+        {s.itens.length > 0 && (
+          <button className="link" onClick={() => setVerLista(true)}>Ver todos os exercícios ({s.itens.filter((_, i) => itemCompleto(s, i)).length}/{s.itens.length})</button>
+        )}
+      </div>
+
+      <Modal aberto={verLista} fechar={() => setVerLista(false)} titulo="Exercícios do treino">
+        <div className="lista">
+          {s.itens.map((it, i) => {
+            const e = mapa.get(it.exId)
+            const atual = i === s.idx && !acabou
+            return (
+              <div key={i} className="item" style={{ alignItems: 'flex-start', opacity: itemCompleto(s, i) && !atual ? 0.55 : 1 }}>
+                <div className="cresce" onClick={() => { irPara(s, i); setVerLista(false) }} style={{ cursor: 'pointer' }}>
+                  <div style={{ fontWeight: atual ? 700 : 500, color: atual ? 'var(--pri)' : undefined }}>
+                    {itemCompleto(s, i) ? '✓ ' : ''}{e?.nome ?? it.exId}
+                  </div>
+                  <div className="sub peq">{it.feitas.length}/{it.series} séries · meta {it.alvo}{e?.tipo === 'tempo' ? 's' : ''}</div>
+                  {it.feitas.length > 0 && (
+                    <div className="linha wrap" style={{ gap: 4, marginTop: 6 }}>
+                      {it.feitas.map((f, j) => (
+                        <span key={j} className="tag" onClick={ev => { ev.stopPropagation(); if (confirm('Apagar esta série?')) removerSerie(s, i, j) }}>
+                          {f.valor}{e?.tipo === 'tempo' ? 's' : ''}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <Stepper valor={it.series} mudar={v => mudarSeries(s, i, v)} min={1} />
+              </div>
+            )
+          })}
+        </div>
+        <button className="btn bloco mt" onClick={() => { setVerLista(false); setAddEx(true) }}>+ Adicionar exercício</button>
+        <p className="sub peq centro">Toque num exercício para ir até ele. Toque numa série para apagá-la.</p>
+      </Modal>
 
       <Modal aberto={verInfo} fechar={() => setVerInfo(false)} titulo={ex?.nome}>
         {ex && <ExercicioInfo ex={ex} compacto />}
       </Modal>
       <SeletorExercicio aberto={addEx} fechar={() => setAddEx(false)} escolher={e => adicionarItem(s, e)} />
       <Modal aberto={confirmar} fechar={() => setConfirmar(false)} titulo="Encerrar treino?">
-        <p>Duração: <b>{relogio((agora - s.inicio) / 1000)}</b> · {s.itens.reduce((a, i) => a + i.feitas.length, 0)} séries feitas</p>
+        <p>Duração: <b>{relogio((agora - s.inicio) / 1000)}</b> · {feitasTotal} séries feitas</p>
         {s.fase === 'execucao' && <p className="sub">A série em andamento não será salva.</p>}
-        <button className="btn pri bloco gg mt" onClick={encerrar}>✔ Salvar e encerrar</button>
+        <button className="btn pri bloco gg mt" onClick={encerrar}>Salvar e encerrar</button>
         <button className="btn perigo bloco mt" onClick={async () => { if (confirm('Descartar o treino inteiro sem salvar?')) { await descartarSessao(s); nav('/treino') } }}>
           Descartar sem salvar
         </button>

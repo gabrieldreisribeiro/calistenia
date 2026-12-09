@@ -1,4 +1,5 @@
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Icone, type NomeIcone } from './components/Icone'
 import Alimentos from './pages/Alimentos'
 import AlimentoForm from './pages/AlimentoForm'
 import CheckinForm from './pages/CheckinForm'
@@ -17,13 +18,18 @@ import SessaoDetalhe from './pages/SessaoDetalhe'
 import TreinoEditor from './pages/TreinoEditor'
 import Treinos from './pages/Treinos'
 
-const ABAS = [
-  { to: '/', icone: '🏠', nome: 'Início', fim: true },
-  { to: '/treino', icone: '⏱️', nome: 'Treino' },
-  { to: '/exercicios', icone: '🤸', nome: 'Exercícios' },
-  { to: '/evolucao', icone: '📈', nome: 'Evolução' },
-  { to: '/dieta', icone: '🍽️', nome: 'Dieta' },
+// 4 abas: a biblioteca de exercícios fica dentro de Treino
+const ABAS: { to: string; icone: NomeIcone; nome: string; tambem?: string }[] = [
+  { to: '/', icone: 'inicio', nome: 'Início' },
+  { to: '/treino', icone: 'treino', nome: 'Treino', tambem: '/exercicios' },
+  { to: '/evolucao', icone: 'evolucao', nome: 'Evolução' },
+  { to: '/dieta', icone: 'dieta', nome: 'Dieta' },
 ]
+
+function ativa(a: (typeof ABAS)[number], path: string) {
+  if (a.to === '/') return path === '/' || path === '/perfil'
+  return path.startsWith(a.to) || (!!a.tambem && path.startsWith(a.tambem))
+}
 
 export default function App() {
   const loc = useLocation()
@@ -59,8 +65,8 @@ export default function App() {
       {!emSessao && (
         <nav className="nav">
           {ABAS.map(a => (
-            <NavLink key={a.to} to={a.to} end={a.fim}>
-              <span>{a.icone}</span>
+            <NavLink key={a.to} to={a.to} className={() => (ativa(a, loc.pathname) ? 'active' : '')}>
+              <Icone nome={a.icone} />
               <span>{a.nome}</span>
             </NavLink>
           ))}

@@ -42,7 +42,7 @@ export default function SessaoDetalhe() {
             {it.feitas.map((f, j) => (
               <div key={j} className="entre peq" style={{ padding: '3px 0' }}>
                 <span>Série {j + 1}: <b>{f.valor}{un}</b></span>
-                <span className="sub">⏱ {relogio(f.tempo)}{f.descanso !== undefined && <> · 💤 {relogio(f.descanso)}</>}</span>
+                <span className="sub">execução {relogio(f.tempo)}{f.descanso !== undefined && <> · descanso {relogio(f.descanso)}</>}</span>
               </div>
             ))}
           </div>

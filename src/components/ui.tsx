@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NIVEIS } from '../data/exercicios'
+import { Icone } from './Icone'
 import type { Nivel } from '../types'
 
 export function Modal({ aberto, fechar, titulo, children }: { aberto: boolean; fechar: () => void; titulo?: string; children: ReactNode }) {
@@ -10,7 +11,7 @@ export function Modal({ aberto, fechar, titulo, children }: { aberto: boolean; f
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="entre" style={{ marginBottom: 8 }}>
           <h2 style={{ margin: 0 }}>{titulo}</h2>
-          <button className="btn fantasma mini" onClick={fechar}>✕</button>
+          <button className="btn icone fantasma" onClick={fechar} aria-label="Fechar" style={{ fontSize: '1.1rem', lineHeight: 1 }}>✕</button>
         </div>
         {children}
       </div>
@@ -36,7 +37,7 @@ export function Topo({ titulo, voltar, direita }: { titulo: string; voltar?: boo
   return (
     <div className="entre" style={{ marginBottom: 6 }}>
       <div className="linha cresce">
-        {voltar && <button className="btn fantasma mini" onClick={() => nav(-1)}>←</button>}
+        {voltar && <button className="btn icone fantasma" onClick={() => nav(-1)} aria-label="Voltar" style={{ marginLeft: -8, transform: 'scaleX(-1)' }}><Icone nome="chevron" tam={22} /></button>}
         <h1 className="trunc" style={{ margin: '0.2rem 0' }}>{titulo}</h1>
       </div>
       {direita}

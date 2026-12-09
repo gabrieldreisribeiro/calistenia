@@ -38,3 +38,6 @@ No celular, abra o link no Chrome e toque em **⋮ → Adicionar à tela inicial
 Composição de alimentos: **Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/UNICAMP, 2011**,
 via [isaquetdiniz/taco-api](https://github.com/isaquetdiniz/taco-api) (MIT).
 Valores de suplementos são médias aproximadas; confira o rótulo.
+
+Fotos dos exercícios (início e fim do movimento): **[free-exercise-db](https://github.com/yuhonas/free-exercise-db)** (domínio público, Unlicense),
+em `public/ex/`; o mapeamento fica em `src/data/fotosExercicios.ts`.

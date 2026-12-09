@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Topo } from '../components/ui'
 import { EQUIPAMENTOS } from '../data/exercicios'
 import { salvarConfig, useConfig, usePesoAtual } from '../db'
 import { ATIVIDADES, calcularMetas } from '../lib/alimentos'
 import { exportarBackup, importarBackup } from '../lib/backup'
-import { idade } from '../lib/util'
+import { hoje, idade } from '../lib/util'
 import { vozSuportada } from '../lib/voz'
 import type { Config } from '../types'
 
@@ -30,19 +31,24 @@ export default function Perfil() {
               <option value="m">Masculino</option><option value="f">Feminino</option>
             </select>
           </label>
-          <label className="campo">Nascimento<input type="date" value={cfg.nascimento ?? ''} onChange={e => set({ nascimento: e.target.value || undefined })} /></label>
-        </div>
-        <div className="grade2">
           <label className="campo">Altura (cm)<input type="number" inputMode="decimal" value={cfg.altura ?? ''} onChange={e => set({ altura: num(e.target.value) })} /></label>
-          <label className="campo">Peso atual<input disabled value={peso ? peso + ' kg (último check-in)' : 'faça um check-in'} /></label>
         </div>
-        <label className="campo">Dia inicial do treino (base dos check-ins de 7 dias)
-          <input type="date" value={cfg.inicio ?? ''} onChange={e => set({ inicio: e.target.value || undefined })} />
-        </label>
+        {/* key: remonta quando a data salva chega do banco */}
+        <SeletorData key={'n' + (cfg.nascimento ?? '')} rotulo="Data de nascimento" anos={anosAte(new Date().getFullYear() - 10, 1930)} valor={cfg.nascimento} mudar={v => set({ nascimento: v })} />
+        <div className="campo">
+          <span className="sub" style={{ fontSize: '0.82rem' }}>Peso atual</span>
+          <div className="entre">
+            <span>{peso ? <><b>{peso} kg</b> <span className="sub peq">do último check-in</span></> : <span className="sub">Ainda não registrado</span>}</span>
+            <Link className="btn mini" to="/evolucao/checkin">{peso ? 'Atualizar' : 'Registrar peso'}</Link>
+          </div>
+        </div>
+        <SeletorData key={'i' + (cfg.inicio ?? '')} rotulo="Dia em que comecei a treinar" dica="O app pede foto, peso e medidas a cada 7 dias a partir dele."
+          anos={anosAte(new Date().getFullYear(), new Date().getFullYear() - 3)} valor={cfg.inicio} mudar={v => set({ inicio: v })}
+          extra={!cfg.inicio && <button className="btn mini" onClick={() => set({ inicio: hoje() })}>Hoje</button>} />
       </div>
 
       <div className="card col">
-        <h3>🎯 Metas de dieta</h3>
+        <h3>Metas de dieta</h3>
         <label className="campo">Nível de atividade
           <select value={cfg.atividade} onChange={e => set({ atividade: Number(e.target.value) })}>
             {ATIVIDADES.map(a => <option key={a.v} value={a.v}>{a.nome}</option>)}
@@ -77,7 +83,7 @@ export default function Perfil() {
       </div>
 
       <div className="card col">
-        <h3>🏋️ Treino</h3>
+        <h3>Treino</h3>
         <div className="sub peq">Equipamentos que eu tenho:</div>
         <div className="linha wrap" style={{ gap: 6 }}>
           {Object.entries(EQUIPAMENTOS).filter(([k]) => k !== 'nenhum').map(([k, v]) => (
@@ -91,20 +97,62 @@ export default function Perfil() {
       </div>
 
       <div className="card col">
-        <h3>💾 Backup</h3>
+        <h3>Backup</h3>
         <p className="sub peq">Seus dados ficam <b>só neste celular</b>. Se você limpar os dados do navegador ou trocar de aparelho, perde tudo. Faça backup de vez em quando e guarde o arquivo (Drive, WhatsApp para você mesmo…).</p>
         {cfg.ultimoBackup && <p className="peq">Último backup: {new Date(cfg.ultimoBackup).toLocaleString('pt-BR')}</p>}
-        <button className="btn pri" onClick={() => exportarBackup().then(() => setMsg('Backup baixado ✔'))}>⬇️ Exportar backup</button>
-        <button className="btn" onClick={() => arq.current?.click()}>⬆️ Restaurar backup</button>
+        <button className="btn pri" onClick={() => exportarBackup().then(() => setMsg('Backup baixado'))}>Exportar backup</button>
+        <button className="btn" onClick={() => arq.current?.click()}>Restaurar backup</button>
         <input ref={arq} type="file" accept="application/json,.json" hidden onChange={async e => {
           const f = e.target.files?.[0]
           if (!f) return
           if (!confirm('Restaurar vai SUBSTITUIR todos os dados atuais. Continuar?')) return
-          try { await importarBackup(f); setMsg('Backup restaurado ✔') } catch (err) { setMsg('Erro: ' + (err as Error).message) }
+          try { await importarBackup(f); setMsg('Backup restaurado') } catch (err) { setMsg('Erro: ' + (err as Error).message) }
           e.target.value = ''
         }} />
         {msg && <p className="peq">{msg}</p>}
       </div>
+    </div>
+  )
+}
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+const anosAte = (de: number, ate: number) => Array.from({ length: de - ate + 1 }, (_, i) => String(de - i))
+
+/** dia / mês / ano em seletores: o campo de data do celular apagava tudo ao digitar o ano */
+function SeletorData({ rotulo, dica, anos, valor, mudar, extra }: { rotulo: string; dica?: string; anos: string[]; valor?: string; mudar: (v: string) => void; extra?: ReactNode }) {
+  const [ano0, mes0, dia0] = (valor ?? '').split('-')
+  const [dia, setDia] = useState(dia0 ? String(Number(dia0)) : '')
+  const [mes, setMes] = useState(mes0 ? String(Number(mes0)) : '')
+  const [ano, setAno] = useState(ano0 ?? '')
+  const diasNoMes = ano && mes ? new Date(Number(ano), Number(mes), 0).getDate() : 31
+
+  const atualizar = (d: string, m: string, a: string) => {
+    setDia(d); setMes(m); setAno(a)
+    if (d && m && a) {
+      const dd = Math.min(Number(d), new Date(Number(a), Number(m), 0).getDate())
+      mudar(`${a}-${m.padStart(2, '0')}-${String(dd).padStart(2, '0')}`)
+    }
+  }
+
+  return (
+    <div className="campo">
+      <div className="entre"><span className="sub" style={{ fontSize: '0.82rem' }}>{rotulo}</span>{extra}</div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr 1.4fr', gap: 8 }}>
+        <select aria-label="Dia" value={dia} onChange={e => atualizar(e.target.value, mes, ano)}>
+          <option value="">Dia</option>
+          {Array.from({ length: diasNoMes }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}
+        </select>
+        <select aria-label="Mês" value={mes} onChange={e => atualizar(dia, e.target.value, ano)}>
+          <option value="">Mês</option>
+          {MESES.map((n, i) => <option key={n} value={String(i + 1)}>{n}</option>)}
+        </select>
+        <select aria-label="Ano" value={ano} onChange={e => atualizar(dia, mes, e.target.value)}>
+          <option value="">Ano</option>
+          {anos.map(a => <option key={a} value={a}>{a}</option>)}
+        </select>
+      </div>
+      {dica && <span className="sub peq">{dica}</span>}
     </div>
   )
 }

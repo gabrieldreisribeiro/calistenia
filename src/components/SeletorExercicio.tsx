@@ -21,14 +21,14 @@ export function SeletorExercicio({ aberto, fechar, escolher }: { aberto: boolean
       <div className="chips mt">
         <button className={'chip' + (trilha === '' ? ' on' : '')} onClick={() => setTrilha('')}>Todos</button>
         {(Object.keys(TRILHAS) as Trilha[]).map(t => (
-          <button key={t} className={'chip' + (trilha === t ? ' on' : '')} onClick={() => setTrilha(t)}>{TRILHAS[t].icone} {TRILHAS[t].nome}</button>
+          <button key={t} className={'chip' + (trilha === t ? ' on' : '')} onClick={() => setTrilha(t)}>{TRILHAS[t].nome}</button>
         ))}
       </div>
       <label className="check sub"><input type="checkbox" checked={soCasa} onChange={e => setSoCasa(e.target.checked)} /> Só o que dá para fazer com meus equipamentos</label>
       <div className="lista">
         {lista.map(e => (
           <button key={e.id} className="item btn fantasma" style={{ border: 0, borderBottom: '1px solid var(--borda)', borderRadius: 0, justifyContent: 'flex-start', textAlign: 'left', fontWeight: 400 }} onClick={() => { escolher(e); fechar() }}>
-            <span className="cresce">{TRILHAS[e.trilha].icone} {e.nome}{e.custom ? ' ✏️' : ''}</span>
+            <span className="cresce">{e.nome}{e.custom ? ' · próprio' : ''}</span>
             <TagNivel n={e.nivel} />
           </button>
         ))}

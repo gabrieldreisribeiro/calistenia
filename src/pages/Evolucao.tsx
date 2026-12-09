@@ -9,14 +9,14 @@ import { statusCheckin } from '../lib/checkin'
 import { fmtData, hoje, imc, imcCategoria, r1 } from '../lib/util'
 import type { Checkin, Foto, TipoFoto } from '../types'
 
-const tip = { contentStyle: { background: '#1f2530', border: '1px solid #2a313d', borderRadius: 10 } }
+const tip = { contentStyle: { background: '#15181d', border: '1px solid #262a31', borderRadius: 10 } }
 
 function Grafico({ dados, linhas, dominio }: { dados: object[]; linhas: { k: string; nome: string; cor: string }[]; dominio?: [string, string] }) {
   return (
     <div style={{ height: 200 }}>
       <ResponsiveContainer>
         <LineChart data={dados}>
-          <CartesianGrid stroke="#2a313d" vertical={false} />
+          <CartesianGrid stroke="#262a31" vertical={false} />
           <XAxis dataKey="rotulo" tickLine={false} axisLine={false} />
           <YAxis width={36} tickLine={false} axisLine={false} domain={dominio ?? ['auto', 'auto']} />
           <Tooltip {...tip} />
@@ -73,7 +73,7 @@ export default function Evolucao() {
             <div>
               <b>Semana {st.semana + 1}</b>
               <div className="sub peq">
-                {st.pendente ? `Check-in desta semana pendente (desde ${fmtData(st.dataDaSemana)})` : `✅ Check-in feito · próximo em ${st.diasParaProxima} dia(s) (${fmtData(st.proxima)})`}
+                {st.pendente ? `Check-in desta semana pendente (desde ${fmtData(st.dataDaSemana)})` : `Check-in feito · próximo em ${st.diasParaProxima} dia(s) (${fmtData(st.proxima)})`}
               </div>
             </div>
             {st.pendente && <Link to="/evolucao/checkin" className="btn pri mini">Fazer agora</Link>}
@@ -89,18 +89,18 @@ export default function Evolucao() {
       ) : (
         <p className="sub centro">Faça seu primeiro check-in para ver os gráficos.</p>
       )}
-      {ultimo && <p className="sub peq">ℹ️ O IMC não diferencia músculo de gordura. Quem ganha massa muscular pode subir de IMC. Olhe também as medidas e as fotos.</p>}
+      {ultimo && <p className="sub peq">O IMC não diferencia músculo de gordura. Quem ganha massa muscular pode subir de IMC. Olhe também as medidas e as fotos.</p>}
 
       {checkins.length > 0 && (
         <>
-          <div className="card mt"><h3>Peso (kg)</h3><Grafico dados={dados} linhas={[{ k: 'peso', nome: 'Peso', cor: '#3ddc84' }]} /></div>
+          <div className="card mt"><h3>Peso (kg)</h3><Grafico dados={dados} linhas={[{ k: 'peso', nome: 'Peso', cor: '#c6f432' }]} /></div>
           <div className="card"><h3>IMC</h3><Grafico dados={dados} linhas={[{ k: 'imc', nome: 'IMC', cor: '#f5c542' }]} /></div>
           <div className="card"><h3>Altura (cm)</h3><Grafico dados={dados} linhas={[{ k: 'altura', nome: 'Altura', cor: '#a78bfa' }]} /></div>
           {temMedidas && (
             <div className="card"><h3>Medidas (cm)</h3>
               <Grafico dados={dados} linhas={[
                 { k: 'cintura', nome: 'Cintura', cor: '#ff9f43' }, { k: 'quadril', nome: 'Quadril', cor: '#ff5c5c' },
-                { k: 'peito', nome: 'Peito', cor: '#4da3ff' }, { k: 'braco', nome: 'Braço', cor: '#3ddc84' }, { k: 'coxa', nome: 'Coxa', cor: '#a78bfa' },
+                { k: 'peito', nome: 'Peito', cor: '#5cb8ff' }, { k: 'braco', nome: 'Braço', cor: '#c6f432' }, { k: 'coxa', nome: 'Coxa', cor: '#a78bfa' },
               ]} />
             </div>
           )}
@@ -141,7 +141,7 @@ function Comparador({ checkins, fotos }: { checkins: Checkin[]; fotos: Foto[] })
   )
   return (
     <div className="card">
-      <h3>📸 Antes × Depois</h3>
+      <h3>Antes × Depois</h3>
       <div className="chips">
         {(['frente', 'lado', 'costas'] as TipoFoto[]).map(t => <button key={t} className={'chip' + (tipo === t ? ' on' : '')} onClick={() => setTipo(t)}>{t}</button>)}
       </div>

@@ -84,7 +84,7 @@ export function SeletorAlimento({
             {lista.map(a => (
               <button key={a.id} className="item btn fantasma" style={{ border: 0, borderBottom: '1px solid var(--borda)', borderRadius: 0, textAlign: 'left', justifyContent: 'flex-start', fontWeight: 400 }} onClick={() => { setSel(a); setG(a.porcao?.g ?? 100) }}>
                 <div className="cresce">
-                  <div>{a.nome}{a.custom ? ' ✏️' : ''}</div>
+                  <div>{a.nome}{a.custom ? ' · próprio' : ''}</div>
                   <MacrosLinha kcal={a.kcal} p={a.p} c={a.c} g={a.g} /> <span className="sub peq">/100 g</span>
                 </div>
               </button>

@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Icone } from '../components/Icone'
 import { TagNivel, Topo } from '../components/ui'
 import { NIVEIS, TRILHAS, disponivel } from '../data/exercicios'
+import { FOTOS_EX } from '../data/fotosExercicios'
 import { useConfig } from '../db'
 import { useExercicios, useProgresso } from '../lib/exercicios'
 import { faseGeral, faseTrilha, proximosObjetivos } from '../lib/fases'
@@ -12,10 +14,10 @@ export default function Exercicios() {
   const [aba, setAba] = useState<'lista' | 'arvore'>('lista')
   return (
     <div>
-      <Topo titulo="Exercícios" direita={<Link className="btn mini" to="/exercicios/novo">+ Cadastrar</Link>} />
-      <div className="grade2" style={{ marginBottom: 12 }}>
-        <button className={'btn' + (aba === 'lista' ? ' pri' : '')} onClick={() => setAba('lista')}>📚 Biblioteca</button>
-        <button className={'btn' + (aba === 'arvore' ? ' pri' : '')} onClick={() => setAba('arvore')}>🌳 Fases e progressões</button>
+      <Topo titulo="Exercícios" voltar direita={<Link className="btn icone fantasma" to="/exercicios/novo" aria-label="Cadastrar exercício"><Icone nome="mais" tam={22} /></Link>} />
+      <div className="seg">
+        <button className={aba === 'lista' ? 'on' : ''} onClick={() => setAba('lista')}>Todos</button>
+        <button className={aba === 'arvore' ? 'on' : ''} onClick={() => setAba('arvore')}>Minha trilha</button>
       </div>
       {aba === 'lista' ? <Biblioteca /> : <Arvore />}
     </div>
@@ -28,10 +30,9 @@ function Biblioteca() {
   const { progresso } = useProgresso()
   const [busca, setBusca] = useState('')
   const [trilha, setTrilha] = useState<Trilha | ''>('')
-  const [nivel, setNivel] = useState<Nivel | 0>(0)
   const [soCasa, setSoCasa] = useState(false)
   const lista = todos
-    .filter(e => (!trilha || e.trilha === trilha) && (!nivel || e.nivel === nivel) && (!soCasa || disponivel(e, cfg.equip)) && (!busca || norm(e.nome + ' ' + e.musculos).includes(norm(busca))))
+    .filter(e => (!trilha || e.trilha === trilha) && (!soCasa || disponivel(e, cfg.equip)) && (!busca || norm(e.nome + ' ' + e.musculos).includes(norm(busca))))
     .sort((a, b) => a.trilha.localeCompare(b.trilha) || a.nivel - b.nivel || a.nome.localeCompare(b.nome))
   return (
     <>
@@ -39,25 +40,23 @@ function Biblioteca() {
       <div className="chips mt">
         <button className={'chip' + (!trilha ? ' on' : '')} onClick={() => setTrilha('')}>Todos</button>
         {(Object.keys(TRILHAS) as Trilha[]).map(t => (
-          <button key={t} className={'chip' + (trilha === t ? ' on' : '')} onClick={() => setTrilha(t)}>{TRILHAS[t].icone} {TRILHAS[t].nome}</button>
+          <button key={t} className={'chip' + (trilha === t ? ' on' : '')} onClick={() => setTrilha(t)}>{TRILHAS[t].nome}</button>
         ))}
       </div>
-      <div className="chips mt">
-        <button className={'chip' + (!nivel ? ' on' : '')} onClick={() => setNivel(0)}>Todos os níveis</button>
-        {([1, 2, 3] as Nivel[]).map(n => <button key={n} className={'chip' + (nivel === n ? ' on' : '')} onClick={() => setNivel(n)}>{NIVEIS[n]}</button>)}
-      </div>
-      <label className="check sub"><input type="checkbox" checked={soCasa} onChange={e => setSoCasa(e.target.checked)} /> Só o que posso fazer em casa (meus equipamentos)</label>
-      <div className="card">
+      <button className={'chip mt' + (soCasa ? ' on' : '')} style={{ marginBottom: 12 }} onClick={() => setSoCasa(!soCasa)}>{soCasa ? '✓ ' : ''}Só com meus equipamentos</button>
+      <div className="card lista" style={{ padding: '4px 16px' }}>
         {lista.map(e => {
           const p = progresso.get(e.id)
           return (
             <Link key={e.id} to={'/exercicios/' + e.id} className="item">
-              <span style={{ fontSize: '1.2rem' }}>{TRILHAS[e.trilha].icone}</span>
+              {FOTOS_EX[e.id]
+                ? <img className="thumb" loading="lazy" src={`${import.meta.env.BASE_URL}ex/${FOTOS_EX[e.id]}-0.jpg`} alt="" />
+                : <span className="thumb vazio"><Icone nome="exercicios" tam={20} /></span>}
               <div className="cresce">
-                <div>{e.nome}{e.custom ? ' ✏️' : ''}</div>
-                <div className="sub peq trunc">{e.musculos}{!disponivel(e, cfg.equip) ? ' · 🔒 precisa de ' + e.equip.join(', ') : ''}</div>
+                <div>{e.nome}{e.custom ? ' · próprio' : ''}</div>
+                <div className="sub peq trunc">{e.musculos}</div>
               </div>
-              {p?.dominado ? <span className="tag ok">✓ dominado</span> : <TagNivel n={e.nivel} />}
+              {p?.dominado ? <span className="tag ok">dominado</span> : <TagNivel n={e.nivel} />}
             </Link>
           )
         })}
@@ -88,7 +87,7 @@ function Arvore() {
         return (
           <div className="card" key={t}>
             <div className="entre">
-              <h3>{TRILHAS[t].icone} {TRILHAS[t].nome}</h3>
+              <h3>{TRILHAS[t].nome}</h3>
               <span className="tag">{faseNome(fase)}</span>
             </div>
             {([1, 2, 3] as Nivel[]).map(n => {

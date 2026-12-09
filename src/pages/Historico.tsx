@@ -67,8 +67,8 @@ export default function Historico() {
             <BarChart data={semanas}>
               <XAxis dataKey="semana" tickLine={false} axisLine={false} />
               <YAxis width={28} tickLine={false} axisLine={false} />
-              <Tooltip contentStyle={{ background: '#1f2530', border: '1px solid #2a313d', borderRadius: 10 }} formatter={(v, n) => [v, n === 'horas' ? 'horas' : n]} />
-              <Bar dataKey="horas" fill="#3ddc84" radius={[6, 6, 0, 0]} />
+              <Tooltip contentStyle={{ background: '#15181d', border: '1px solid #262a31', borderRadius: 10 }} formatter={(v, n) => [v, n === 'horas' ? 'horas' : n]} />
+              <Bar dataKey="horas" fill="#c6f432" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
