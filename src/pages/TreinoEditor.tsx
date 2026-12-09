@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Icone } from '../components/Icone'
+import { ThumbExercicio } from '../components/Midia'
 import { SeletorExercicio } from '../components/SeletorExercicio'
 import { Stepper, Topo } from '../components/ui'
 import { db, salvarConfig, useConfig } from '../db'
@@ -82,6 +83,7 @@ export default function TreinoEditor() {
           return (
             <div key={i} className="ed-item">
               <button className="item-btn entre" style={{ width: '100%' }} onClick={() => setAberto(ab ? undefined : i)}>
+                {ex && <ThumbExercicio ex={ex} />}
                 <span className="cresce" style={{ minWidth: 0 }}>
                   <span className="trunc" style={{ display: 'block', fontWeight: 600 }}>{i + 1}. {ex?.nome ?? it.exId}</span>
                   <span className="sub peq num">{it.series} × {it.alvo}{tempo ? 's' : ' reps'} · descanso {it.descanso}s</span>

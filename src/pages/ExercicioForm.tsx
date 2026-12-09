@@ -96,7 +96,7 @@ export default function ExercicioForm() {
             <button className="chip" onClick={() => setSel(true)}>+ adicionar</button>
           </div>
         </div>
-        <label className="campo">Link de vídeo (opcional)<input value={f.video} onChange={e => set({ video: e.target.value })} placeholder="https://youtube.com/…" /></label>
+        <label className="campo">Vídeo do YouTube (opcional: cole um link para trocar o vídeo que aparece no app)<input value={f.video} onChange={e => set({ video: e.target.value })} placeholder="https://youtube.com/watch?v=… ou youtu.be/…" /></label>
         <label className="campo">Dica (opcional)<input value={f.dica} onChange={e => set({ dica: e.target.value })} /></label>
         <button className="btn pri gg bloco" onClick={salvar}>Salvar</button>
       </div>

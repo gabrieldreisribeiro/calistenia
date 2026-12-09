@@ -4,6 +4,7 @@ import { useConfig } from '../db'
 import { useExercicios } from '../lib/exercicios'
 import { norm } from '../lib/util'
 import type { Exercicio, Trilha } from '../types'
+import { ThumbExercicio } from './Midia'
 import { Modal, TagNivel } from './ui'
 
 export function SeletorExercicio({ aberto, fechar, escolher }: { aberto: boolean; fechar: () => void; escolher: (ex: Exercicio) => void }) {
@@ -28,7 +29,11 @@ export function SeletorExercicio({ aberto, fechar, escolher }: { aberto: boolean
       <div className="lista">
         {lista.map(e => (
           <button key={e.id} className="item btn fantasma" style={{ border: 0, borderBottom: '1px solid var(--borda)', borderRadius: 0, justifyContent: 'flex-start', textAlign: 'left', fontWeight: 400 }} onClick={() => { escolher(e); fechar() }}>
-            <span className="cresce">{e.nome}{e.custom ? ' · próprio' : ''}</span>
+            <ThumbExercicio ex={e} />
+            <span className="cresce">
+              <span style={{ display: 'block' }}>{e.nome}{e.custom ? ' · próprio' : ''}</span>
+              <span className="sub peq trunc" style={{ display: 'block' }}>{e.musculos}</span>
+            </span>
             <TagNivel n={e.nivel} />
           </button>
         ))}

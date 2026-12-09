@@ -5,6 +5,7 @@ import { FOTOS_EX } from '../data/fotosExercicios'
 import { preRequisitos, useExercicios } from '../lib/exercicios'
 import type { Exercicio } from '../types'
 import { Icone } from './Icone'
+import { VideoExercicio, videoId } from './Midia'
 import { TagNivel } from './ui'
 
 /** alterna a foto do início e do fim do movimento, como um GIF; toque pausa */
@@ -38,12 +39,13 @@ export function ExercicioInfo({ ex, compacto }: { ex: Exercicio; compacto?: bool
 
   return (
     <div>
-      {foto ? (
-        <FotoMovimento nome={foto} alt={ex.nome} />
-      ) : (
+      {foto && <FotoMovimento nome={foto} alt={ex.nome} />}
+      {videoId(ex) ? (
+        <VideoExercicio ex={ex} />
+      ) : !foto && (
         <a className="foto-vazia-ex" href={linkVideo(ex)} target="_blank" rel="noreferrer">
           <span className="play-redondo"><Icone nome="play" tam={22} /></span>
-          <span>Ver vídeo de execução</span>
+          <span>Procurar vídeo no YouTube</span>
         </a>
       )}
 
@@ -69,7 +71,7 @@ export function ExercicioInfo({ ex, compacto }: { ex: Exercicio; compacto?: bool
       {ex.dica && <p className="sub mt">{ex.dica}</p>}
 
       <p className="sub peq mt">Para dominar: {meta.series} séries de {meta.valor}{un} com boa forma.</p>
-      {foto && <a className="btn bloco mt" href={linkVideo(ex)} target="_blank" rel="noreferrer"><Icone nome="play" tam={16} /> Ver vídeo de execução</a>}
+
 
       {proximos.length > 0 && (
         <>
