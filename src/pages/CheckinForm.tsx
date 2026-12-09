@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { Campo } from '../components/Campo'
 import { FotoBlob } from '../components/FotoBlob'
 import { Icone } from '../components/Icone'
 import { Topo } from '../components/ui'
@@ -85,46 +86,38 @@ export default function CheckinForm() {
           nav('/evolucao', { replace: true })
         }}><Icone nome="lixo" tam={20} /></button>
       )} />
-      {cfg.inicio && <p className="sub">Semana {semanaAtual(cfg.inicio, c.data ?? hoje()) + 1} desde o início ({cfg.inicio.split('-').reverse().join('/')})</p>}
-
-      <div className="card">
-        <h3>Fotos</h3>
-        <p className="sub peq">Tire sempre no mesmo lugar, com a mesma luz e a mesma roupa. Assim a comparação fica justa.</p>
-        <div className="fotos mt">
+      <div className="ck">
+        <p className="sub peq ck-dica">
+          {cfg.inicio && <>Semana {semanaAtual(cfg.inicio, c.data ?? hoje()) + 1} · </>}
+          Fotos sempre no mesmo lugar, luz e roupa.
+        </p>
+        <div className="fotos ck-fotos">
           {TIPOS.map(t => (
-            <div key={t.t} className="centro">
-              <FotoBlob blob={fotos[t.t]} alt={t.nome} onClick={() => inputs.current[t.t]?.click()} />
+            <div key={t.t} className="ck-foto">
+              {fotos[t.t]
+                ? <FotoBlob blob={fotos[t.t]} alt={t.nome} onClick={() => inputs.current[t.t]?.click()} />
+                : <button className="foto-vazia" onClick={() => inputs.current[t.t]?.click()}><Icone nome="camera" tam={22} /><span>{t.nome}</span></button>}
               <input ref={el => { inputs.current[t.t] = el }} type="file" accept="image/*" hidden onChange={e => escolherFoto(t.t, e.target.files?.[0])} />
-              {fotos[t.t] && <button className="btn mini fantasma" onClick={() => setFotos(f => ({ ...f, [t.t]: undefined }))}>{t.nome}: tirar</button>}
+              {fotos[t.t] && <button className="ck-tirar" aria-label={'Tirar foto ' + t.nome} onClick={() => setFotos(f => ({ ...f, [t.t]: undefined }))}><Icone nome="fechar" tam={14} /></button>}
             </div>
           ))}
         </div>
-      </div>
 
-      <div className="card col">
-        <label className="campo">Data<input type="date" value={c.data} onChange={e => set({ data: e.target.value })} /></label>
-        <div className="grade2">
-          <label className="campo">Peso (kg)<input type="number" inputMode="decimal" step="0.1" value={c.peso ?? ''} onChange={e => set({ peso: num(e.target.value) })} /></label>
-          <label className="campo">Altura (cm)<input type="number" inputMode="decimal" value={c.altura ?? ''} onChange={e => set({ altura: num(e.target.value) })} /></label>
+        <div className="grade3">
+          <Campo rotulo="Data" type="date" sempreEmCima value={c.data} onChange={e => set({ data: e.target.value })} />
+          <Campo rotulo="Peso" unidade="kg" type="number" inputMode="decimal" step="0.1" value={c.peso ?? ''} onChange={e => set({ peso: num(e.target.value) })} />
+          <Campo rotulo="Altura" unidade="cm" type="number" inputMode="decimal" value={c.altura ?? ''} onChange={e => set({ altura: num(e.target.value) })} />
         </div>
-        {valorImc > 0 && (
-          <div className="stat">
-            <b style={{ color: cat.cor }}>IMC {r1(valorImc)}</b>
-            <span>{cat.nome}</span>
-          </div>
-        )}
-      </div>
+        {valorImc > 0 && <p className="peq ck-imc">IMC <b style={{ color: cat.cor }}>{r1(valorImc)}</b> · {cat.nome}</p>}
 
-      <div className="card">
-        <h3>Medidas (cm), opcional</h3>
-        <div className="grade2">
+        <div className="sub peq ck-titulo">Medidas em cm · opcional</div>
+        <div className="grade3">
           {MEDIDAS.map(m => (
-            <label key={m.k} className="campo">{m.nome}
-              <input type="number" inputMode="decimal" step="0.1" value={(c[m.k] as number | undefined) ?? ''} onChange={e => set({ [m.k]: num(e.target.value) })} />
-            </label>
+            <Campo key={m.k} rotulo={m.nome} type="number" inputMode="decimal" step="0.1"
+              value={(c[m.k] as number | undefined) ?? ''} onChange={e => set({ [m.k]: num(e.target.value) })} />
           ))}
+          <Campo rotulo="Obs." value={c.obs ?? ''} onChange={e => set({ obs: e.target.value })} />
         </div>
-        <label className="campo mt">Observações<textarea rows={2} value={c.obs ?? ''} onChange={e => set({ obs: e.target.value })} /></label>
       </div>
 
       <div className="rodape-fixo">
