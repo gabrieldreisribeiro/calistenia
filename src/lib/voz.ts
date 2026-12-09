@@ -1,7 +1,18 @@
+import { TextToSpeech } from '@capacitor-community/text-to-speech'
+import { ehApp, escutarNativo } from './nativo'
 import { norm } from './util'
 
 /* ---------- Fala (o app falando com você) ---------- */
+/** enquanto o app fala, o microfone ignora o que ouve (para não obedecer a si mesmo) */
+let falandoAte = 0
+export const appFalando = () => Date.now() < falandoAte
+
 export function falar(texto: string) {
+  falandoAte = Date.now() + 1200 + texto.length * 70
+  if (ehApp()) {
+    TextToSpeech.speak({ text: texto, lang: 'pt-BR', rate: 1.0, category: 'playback' }).catch(() => {})
+    return
+  }
   if (!('speechSynthesis' in window)) return
   window.speechSynthesis.cancel()
   const u = new SpeechSynthesisUtterance(texto)
@@ -96,12 +107,21 @@ type SR = {
 }
 
 export function vozSuportada() {
+  if (ehApp()) return true
   const w = window as unknown as Record<string, unknown>
   return !!(w.SpeechRecognition || w.webkitSpeechRecognition)
 }
 
 /** escuta continuamente e chama `aoComando`. Retorna função para parar. */
 export function escutar(aoComando: (c: Comando, texto: string) => void, aoTexto?: (t: string) => void, aoErro?: (e: string) => void) {
+  if (ehApp()) {
+    return escutarNativo(texto => {
+      if (appFalando()) return
+      aoTexto?.(texto)
+      const c = interpretar(texto)
+      if (c) aoComando(c, texto)
+    }, aoErro)
+  }
   const w = window as unknown as Record<string, new () => SR>
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition
   if (!Ctor) {
@@ -121,6 +141,7 @@ export function escutar(aoComando: (c: Comando, texto: string) => void, aoTexto?
         const r = e.results[i]
         if (!r.isFinal) continue
         const texto = r[0].transcript
+        if (appFalando()) continue
         aoTexto?.(texto)
         const c = interpretar(texto)
         if (c) aoComando(c, texto)

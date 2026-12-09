@@ -4,6 +4,8 @@ import { HashRouter } from 'react-router-dom'
 import App from './App.tsx'
 import { TREINOS_PADRAO } from './data/treinosPadrao'
 import { db } from './db'
+import { Lembretes } from './components/Lembretes'
+import { ehApp } from './lib/nativo'
 import './index.css'
 
 async function preparar() {
@@ -22,11 +24,12 @@ preparar().finally(() => {
     <StrictMode>
       <HashRouter>
         <App />
+        <Lembretes />
       </HashRouter>
     </StrictMode>,
   )
 })
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator && import.meta.env.PROD && !ehApp()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}))
 }

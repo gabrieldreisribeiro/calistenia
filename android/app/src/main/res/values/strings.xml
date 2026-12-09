@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Calistenia</string>
+    <string name="title_activity_main">Calistenia</string>
+    <string name="package_name">com.gabrielreis.calistenia</string>
+    <string name="custom_url_scheme">com.gabrielreis.calistenia</string>
+</resources>

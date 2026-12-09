@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# chave de assinatura do Android (nunca versionar)
+*.jks
+*.keystore

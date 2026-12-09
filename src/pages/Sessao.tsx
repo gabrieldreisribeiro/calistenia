@@ -11,6 +11,7 @@ import {
   adicionarItem, ajustarDescanso, ajustarUltima, descartarSessao, encerrarSessao, fimDescanso, iniciarSerie,
   irPara, itemCompleto, mudarSeries, removerSerie, salvarReps, terminarSerie, todosCompletos,
 } from '../lib/sessao'
+import { agendarFimDescanso, cancelarFimDescanso, manterTelaLigada } from '../lib/nativo'
 import { relogio } from '../lib/util'
 import { bipe, escutar, falar, vozSuportada, type Comando } from '../lib/voz'
 import type { Sessao as TSessao } from '../types'
@@ -33,11 +34,13 @@ function useWakeLock() {
       } catch { /* sem suporte */ }
     }
     pedir()
+    manterTelaLigada(true)
     const vis = () => document.visibilityState === 'visible' && pedir()
     document.addEventListener('visibilitychange', vis)
     return () => {
       document.removeEventListener('visibilitychange', vis)
       lock?.release().catch(() => {})
+      manterTelaLigada(false)
     }
   }, [])
 }
@@ -129,7 +132,7 @@ function SessaoAtiva({ s }: { s: TSessao }) {
       const it = s.itens[s.idx]
       const e = it && mapa.get(it.exId)
       bipe(3, 990)
-      if (it && e) fala(`Bora! ${e.nome}, série ${it.feitas.length + 1} de ${it.series}`)
+      if (it && e) fala(`Descanso acabou. ${e.nome}, série ${it.feitas.length + 1} de ${it.series}`)
       fimDescanso(s)
     }
   }, [agora]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -143,6 +146,15 @@ function SessaoAtiva({ s }: { s: TSessao }) {
       fala('Tempo! Pode parar.')
     }
   }, [agora]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ---- no app Android: notificação quando o descanso acabar (funciona com a tela apagada) ---- */
+  useEffect(() => {
+    if (s.fase !== 'descanso') { cancelarFimDescanso(); return }
+    const it = s.itens[s.idx]
+    const e = it && mapa.get(it.exId)
+    agendarFimDescanso(s.faseInicio + s.descansoAlvo * 1000, e && it ? `${e.nome} · série ${it.feitas.length + 1} de ${it.series}` : 'Hora da próxima série!')
+  }, [s.fase, s.faseInicio, s.descansoAlvo]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { cancelarFimDescanso() }, [])
 
   /* ---- comandos de voz ---- */
   useEffect(() => {

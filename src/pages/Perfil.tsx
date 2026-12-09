@@ -91,7 +91,7 @@ export default function Perfil() {
           ))}
         </div>
         <label className="campo">Descanso padrão (segundos)<input type="number" inputMode="numeric" value={cfg.descansoPadrao} onChange={e => set({ descansoPadrao: num(e.target.value) ?? 90 })} /></label>
-        <label className="check"><input type="checkbox" checked={cfg.falar} onChange={e => set({ falar: e.target.checked })} /> App fala comigo (“Valendo!”, “Descansa”, “Bora, série 2”)</label>
+        <label className="check"><input type="checkbox" checked={cfg.falar} onChange={e => set({ falar: e.target.checked })} /> App fala comigo (“Valendo!”, “Descansa”, “Descanso acabou, série 2”)</label>
         <label className="check"><input type="checkbox" checked={cfg.voz} disabled={!vozSuportada()} onChange={e => set({ voz: e.target.checked })} /> Comandos de voz durante o treino {vozSuportada() ? '' : '(não suportado neste navegador)'}</label>
         <p className="sub peq">Comandos: “começar”, “parar”/“terminei”, “pular”, “fiz 12”, “encerrar treino”. Funciona no Chrome (Android) e precisa de internet para reconhecer a fala.</p>
       </div>

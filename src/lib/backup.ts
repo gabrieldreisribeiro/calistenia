@@ -1,4 +1,5 @@
 import { db, salvarConfig } from '../db'
+import { compartilharArquivo, ehApp } from './nativo'
 import { hoje } from './util'
 
 const TABELAS = ['exercicios', 'treinos', 'sessoes', 'checkins', 'alimentos', 'refeicoes', 'diario', 'agua', 'kv'] as const
@@ -18,6 +19,11 @@ export async function exportarBackup() {
   const fotos = await db.fotos.toArray()
   dados.fotos = await Promise.all(fotos.map(async f => ({ ...f, blob: await blobParaDataURL(f.blob) })))
   const json = JSON.stringify({ app: 'calistenia', versao: 1, data: new Date().toISOString(), dados })
+  if (ehApp()) {
+    await compartilharArquivo(`calistenia-backup-${hoje()}.json`, json)
+    await salvarConfig({ ultimoBackup: Date.now() })
+    return
+  }
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
   const a = document.createElement('a')
   a.href = url
