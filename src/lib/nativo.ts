@@ -2,9 +2,8 @@
  * Recursos do app Android (Capacitor). No navegador, tudo aqui vira "não faz nada"
  * e o app continua usando as APIs da web.
  */
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core'
 import { KeepAwake } from '@capacitor-community/keep-awake'
-import { SpeechRecognition } from '@capacitor-community/speech-recognition'
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Share } from '@capacitor/share'
@@ -90,49 +89,43 @@ export async function agendarLembretesCheckin() {
 }
 
 /* ---------------- Voz ---------------- */
-export async function vozNativaDisponivel() {
-  if (!ehApp()) return false
-  try {
-    return (await SpeechRecognition.available()).available
-  } catch {
-    return false
-  }
+/** plugin próprio (android/.../VozLocalPlugin.java) */
+interface VozLocal {
+  iniciar(o: { idioma: string }): Promise<{ noAparelho: boolean }>
+  parar(): Promise<void>
+  baixarIdioma(): Promise<{ pedido: boolean }>
+  addListener(ev: 'texto', fn: (d: { texto: string; final: boolean; frase: number }) => void): Promise<PluginListenerHandle>
+  addListener(ev: 'aviso', fn: (d: { mensagem: string }) => void): Promise<PluginListenerHandle>
 }
+const VozLocal = registerPlugin<VozLocal>('VozLocal')
 
 /**
- * Escuta em loop usando o reconhecimento de voz do Android.
- * (dentro de app, a API de voz do navegador não funciona)
+ * Escuta contínua pelo Android. Chama `aoTexto` com o parcial (enquanto você fala) e com o final.
+ * `aoInfo` recebe avisos (ex.: se está reconhecendo no aparelho ou online).
  */
-export function escutarNativo(aoTexto: (t: string) => void, aoErro?: (e: string) => void) {
+export function escutarNativo(
+  aoTexto: (texto: string, final: boolean, frase: number) => void,
+  aoErro?: (e: string) => void,
+  aoInfo?: (i: string) => void,
+) {
   let ativo = true
+  const handles: PluginListenerHandle[] = []
   ;(async () => {
+    handles.push(await VozLocal.addListener('texto', d => ativo && aoTexto(d.texto, d.final, d.frase)))
+    handles.push(await VozLocal.addListener('aviso', d => aoErro?.(d.mensagem)))
     try {
-      const p = await SpeechRecognition.requestPermissions()
-      if (p.speechRecognition !== 'granted') {
-        aoErro?.('Permissão do microfone negada.')
-        return
-      }
-    } catch {
-      aoErro?.('Reconhecimento de voz indisponível neste aparelho.')
-      return
-    }
-    let falhas = 0
-    while (ativo) {
-      try {
-        const r = await SpeechRecognition.start({ language: 'pt-BR', maxResults: 1, popup: false, partialResults: false })
-        falhas = 0
-        const t = r.matches?.[0]
-        if (t && ativo) aoTexto(t)
-      } catch {
-        // silêncio / nada reconhecido: tenta de novo (com pausa se falhar seguido)
-        falhas++
-        await new Promise(res => setTimeout(res, Math.min(3000, 250 * falhas)))
-      }
+      const r = await VozLocal.iniciar({ idioma: 'pt-BR' })
+      if (!ativo) { VozLocal.parar().catch(() => {}); return }
+      aoInfo?.(r.noAparelho ? 'reconhecendo no aparelho' : 'reconhecendo online')
+      if (!r.noAparelho) VozLocal.baixarIdioma().catch(() => {})
+    } catch (e) {
+      aoErro?.((e as Error).message || 'Reconhecimento de voz indisponível.')
     }
   })()
   return () => {
     ativo = false
-    SpeechRecognition.stop().catch(() => {})
+    VozLocal.parar().catch(() => {})
+    handles.forEach(h => h.remove())
   }
 }
 
