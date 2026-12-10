@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Topo } from '../components/ui'
+import { CampoNumero, Topo } from '../components/ui'
 import { EQUIPAMENTOS } from '../data/exercicios'
 import { salvarConfig, useConfig, usePesoAtual } from '../db'
 import { ATIVIDADES, calcularMetas } from '../lib/alimentos'
@@ -62,13 +62,13 @@ export default function Perfil() {
           </select>
         </label>
         <div className="grade2">
-          <label className="campo">Proteína (g por kg)<input type="number" inputMode="decimal" step="0.1" value={cfg.protKg} onChange={e => set({ protKg: num(e.target.value) ?? 1.8 })} /></label>
-          <label className="campo">Gordura (g por kg)<input type="number" inputMode="decimal" step="0.1" value={cfg.gordKg} onChange={e => set({ gordKg: num(e.target.value) ?? 0.9 })} /></label>
+          <CampoNumero rotulo="Proteína (g por kg)" decimal valor={cfg.protKg} padrao={1.8} mudar={v => set({ protKg: v })} />
+          <CampoNumero rotulo="Gordura (g por kg)" decimal valor={cfg.gordKg} padrao={0.9} mudar={v => set({ gordKg: v })} />
         </div>
         <label className="campo">Meta de calorias manual (deixe vazio para calcular)
           <input type="number" inputMode="numeric" value={cfg.metaKcal ?? ''} onChange={e => set({ metaKcal: num(e.target.value) })} />
         </label>
-        <label className="campo">Meta de água (ml)<input type="number" inputMode="numeric" value={cfg.aguaMeta} onChange={e => set({ aguaMeta: num(e.target.value) ?? 3000 })} /></label>
+        <CampoNumero rotulo="Meta de água (ml)" valor={cfg.aguaMeta} padrao={3000} mudar={v => set({ aguaMeta: v })} />
         <div className="stat">
           {metas.completo ? (
             <>
@@ -90,7 +90,7 @@ export default function Perfil() {
             <button key={k} className={'chip' + (cfg.equip.includes(k) ? ' on' : '')} onClick={() => set({ equip: cfg.equip.includes(k) ? cfg.equip.filter(x => x !== k) : [...cfg.equip, k] })}>{v}</button>
           ))}
         </div>
-        <label className="campo">Descanso padrão (segundos)<input type="number" inputMode="numeric" value={cfg.descansoPadrao} onChange={e => set({ descansoPadrao: num(e.target.value) ?? 90 })} /></label>
+        <CampoNumero rotulo="Descanso padrão (segundos)" valor={cfg.descansoPadrao} padrao={90} mudar={v => set({ descansoPadrao: v })} />
         <label className="check"><input type="checkbox" checked={cfg.falar} onChange={e => set({ falar: e.target.checked })} /> App fala comigo (“Valendo!”, “Descansa”, “Descanso acabou, série 2”)</label>
         <label className="check"><input type="checkbox" checked={cfg.voz} disabled={!vozSuportada()} onChange={e => set({ voz: e.target.checked })} /> Comandos de voz durante o treino {vozSuportada() ? '' : '(não suportado neste navegador)'}</label>
         <p className="sub peq">Comandos: “começar”, “parar”/“terminei”, “pular”, “fiz 12”, “encerrar treino”. Funciona no Chrome (Android) e precisa de internet para reconhecer a fala.</p>

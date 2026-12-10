@@ -73,3 +73,24 @@ export function Stepper({ valor, mudar, passo = 1, min = 0, sufixo }: { valor: n
     </div>
   )
 }
+
+/** número livre: dá pra apagar e digitar; se sair do campo vazio, volta para o `padrao` */
+export function CampoNumero({ rotulo, valor, mudar, padrao, decimal }: { rotulo: string; valor: number; mudar: (v: number) => void; padrao: number; decimal?: boolean }) {
+  const [txt, setTxt] = useState<string>()
+  const ler = (t: string) => Number(t.replace(',', '.'))
+  return (
+    <label className="campo">{rotulo}
+      <input
+        type="text" inputMode={decimal ? 'decimal' : 'numeric'}
+        value={txt ?? String(valor).replace('.', decimal ? ',' : '.')}
+        onFocus={e => { setTxt(String(valor).replace('.', ',')); e.target.select() }}
+        onChange={e => {
+          const t = e.target.value.replace(decimal ? /[^\d.,]/g : /\D/g, '')
+          setTxt(t)
+          if (t !== '' && Number.isFinite(ler(t))) mudar(ler(t))
+        }}
+        onBlur={() => { if (txt !== undefined && (txt === '' || !Number.isFinite(ler(txt)))) mudar(padrao); setTxt(undefined) }}
+      />
+    </label>
+  )
+}

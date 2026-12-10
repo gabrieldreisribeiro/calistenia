@@ -115,20 +115,11 @@ export function vozSuportada() {
 /** escuta continuamente e chama `aoComando`. Retorna função para parar. */
 export function escutar(aoComando: (c: Comando, texto: string) => void, aoTexto?: (t: string) => void, aoErro?: (e: string) => void) {
   if (ehApp()) {
-    // reage já no resultado PARCIAL (no meio da fala) para comandos de uma palavra;
-    // "fiz 12" espera o final, para não pegar "fiz 1" antes do "2"
-    let fraseDisparada = -1
-    return escutarNativo((texto, final, frase) => {
-      // frase que pegou a voz do próprio app (ex.: "Anotado: 12") é descartada inteira,
-      // senão o resultado final dela chega depois da fala e vira comando
-      if (appFalando()) { fraseDisparada = frase; return }
+    return escutarNativo(texto => {
+      if (appFalando()) return
       aoTexto?.(texto)
-      if (frase === fraseDisparada) return
       const c = interpretar(texto)
-      if (!c) return
-      if (!final && c.tipo === 'reps') return
-      fraseDisparada = frase
-      aoComando(c, texto)
+      if (c) aoComando(c, texto)
     }, aoErro)
   }
   const w = window as unknown as Record<string, new () => SR>
