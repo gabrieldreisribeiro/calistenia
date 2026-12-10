@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FOTOS_EX } from '../data/fotosExercicios'
 import { VIDEOS_EX } from '../data/videosExercicios'
 import type { Exercicio } from '../types'
@@ -58,4 +58,31 @@ export function ThumbExercicio({ ex }: { ex: Exercicio }) {
   const id = videoId(ex)
   if (id) return <span className="thumb-ex"><img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" /></span>
   return <span className="thumb-ex vazia"><Icone nome="play" tam={16} /></span>
+}
+
+/** alterna a foto do início e do fim do movimento, como um GIF; toque pausa */
+export function FotoMovimento({ nome, alt }: { nome: string; alt: string }) {
+  const [quadro, setQuadro] = useState(0)
+  const [pausado, setPausado] = useState(false)
+  useEffect(() => {
+    if (pausado) return
+    const t = setInterval(() => setQuadro(q => 1 - q), 1100)
+    return () => clearInterval(t)
+  }, [pausado])
+  const src = (i: number) => `${import.meta.env.BASE_URL}ex/${nome}-${i}.jpg`
+  return (
+    <button className="foto-mov" onClick={() => setPausado(p => !p)} aria-label={pausado ? 'Animar' : 'Pausar'}>
+      {/* as duas ficam carregadas; só a opacidade troca, sem piscar */}
+      <img src={src(0)} alt={alt + ' (início)'} style={{ opacity: quadro === 0 ? 1 : 0 }} />
+      <img src={src(1)} alt={alt + ' (fim)'} style={{ opacity: quadro === 1 ? 1 : 0 }} />
+      <span className="foto-mov-rotulo">{quadro === 0 ? 'Início' : 'Fim'}{pausado ? ' · pausado' : ''}</span>
+    </button>
+  )
+}
+
+/** durante o treino: o vídeo de como fazer (se tiver) ou as fotos animadas */
+export function MidiaExercicio({ ex }: { ex: Exercicio }) {
+  if (videoId(ex)) return <VideoExercicio key={ex.id} ex={ex} />
+  const nome = FOTOS_EX[ex.id]
+  return nome ? <FotoMovimento key={ex.id} nome={nome} alt={ex.nome} /> : null
 }

@@ -1,32 +1,11 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EQUIPAMENTOS, NIVEIS, TRILHAS, linkVideo, metaDe } from '../data/exercicios'
 import { FOTOS_EX } from '../data/fotosExercicios'
 import { preRequisitos, useExercicios } from '../lib/exercicios'
 import type { Exercicio } from '../types'
 import { Icone } from './Icone'
-import { VideoExercicio, videoId } from './Midia'
+import { FotoMovimento, VideoExercicio, videoId } from './Midia'
 import { TagNivel } from './ui'
-
-/** alterna a foto do início e do fim do movimento, como um GIF; toque pausa */
-function FotoMovimento({ nome, alt }: { nome: string; alt: string }) {
-  const [quadro, setQuadro] = useState(0)
-  const [pausado, setPausado] = useState(false)
-  useEffect(() => {
-    if (pausado) return
-    const t = setInterval(() => setQuadro(q => 1 - q), 1100)
-    return () => clearInterval(t)
-  }, [pausado])
-  const src = (i: number) => `${import.meta.env.BASE_URL}ex/${nome}-${i}.jpg`
-  return (
-    <button className="foto-mov" onClick={() => setPausado(p => !p)} aria-label={pausado ? 'Animar' : 'Pausar'}>
-      {/* as duas ficam carregadas; só a opacidade troca, sem piscar */}
-      <img src={src(0)} alt={alt + ' (início)'} style={{ opacity: quadro === 0 ? 1 : 0 }} />
-      <img src={src(1)} alt={alt + ' (fim)'} style={{ opacity: quadro === 1 ? 1 : 0 }} />
-      <span className="foto-mov-rotulo">{quadro === 0 ? 'Início' : 'Fim'}{pausado ? ' · pausado' : ''}</span>
-    </button>
-  )
-}
 
 /** como executar + o que ele prepara (usado na biblioteca e durante o treino) */
 export function ExercicioInfo({ ex, compacto }: { ex: Exercicio; compacto?: boolean }) {

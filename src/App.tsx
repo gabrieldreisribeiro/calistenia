@@ -1,4 +1,6 @@
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { ligarBotaoVoltar } from './lib/voltar'
 import { Icone, type NomeIcone } from './components/Icone'
 import Alimentos from './pages/Alimentos'
 import AlimentoForm from './pages/AlimentoForm'
@@ -33,6 +35,8 @@ function ativa(a: (typeof ABAS)[number], path: string) {
 
 export default function App() {
   const loc = useLocation()
+  const nav = useNavigate()
+  useEffect(() => ligarBotaoVoltar(r => nav(r, { replace: true }), () => window.location.hash.replace(/^#/, '') || '/'), []) // eslint-disable-line react-hooks/exhaustive-deps
   const emSessao = loc.pathname === '/treino/sessao'
   return (
     <>

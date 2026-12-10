@@ -148,6 +148,8 @@ export interface Config {
   metaKcal?: number
   equip: string[]
   descansoPadrao: number
+  /** segundos entre os bipes de repetição (0 = sem bipe) */
+  ritmo?: number
   voz: boolean
   falar: boolean
   aguaMeta: number

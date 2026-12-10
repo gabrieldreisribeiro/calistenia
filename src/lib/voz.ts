@@ -119,7 +119,9 @@ export function escutar(aoComando: (c: Comando, texto: string) => void, aoTexto?
     // "fiz 12" espera o final, para não pegar "fiz 1" antes do "2"
     let fraseDisparada = -1
     return escutarNativo((texto, final, frase) => {
-      if (appFalando()) return
+      // frase que pegou a voz do próprio app (ex.: "Anotado: 12") é descartada inteira,
+      // senão o resultado final dela chega depois da fala e vira comando
+      if (appFalando()) { fraseDisparada = frase; return }
       aoTexto?.(texto)
       if (frase === fraseDisparada) return
       const c = interpretar(texto)

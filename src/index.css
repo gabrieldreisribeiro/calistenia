@@ -277,3 +277,5 @@ button.item.item-btn:last-child { border-bottom: 0; }
 .thumb-ex .thumb-fim { animation: thumb-alterna 2.2s steps(1) infinite; }
 @keyframes thumb-alterna { 0% { opacity: 0; } 50% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .thumb-ex .thumb-fim { animation: none; opacity: 0; } }
+.ritmo { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; }
+.ritmo .chip { padding: 5px 10px; font-size: 0.78rem; }

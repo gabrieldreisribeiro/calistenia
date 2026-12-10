@@ -41,6 +41,7 @@ export const CONFIG_PADRAO: Config = {
   gordKg: 0.9,
   equip: ['halteres', 'cadeira', 'mesa', 'toalha', 'parede', 'sofa'],
   descansoPadrao: 90,
+  ritmo: 3,
   voz: false,
   falar: true,
   aguaMeta: 3000,

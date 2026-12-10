@@ -98,6 +98,7 @@ interface VozLocal {
   addListener(ev: 'aviso', fn: (d: { mensagem: string }) => void): Promise<PluginListenerHandle>
 }
 const VozLocal = registerPlugin<VozLocal>('VozLocal')
+let geracaoVoz = 0
 
 /**
  * Escuta contínua pelo Android. Chama `aoTexto` com o parcial (enquanto você fala) e com o final.
@@ -108,23 +109,27 @@ export function escutarNativo(
   aoErro?: (e: string) => void,
   aoInfo?: (i: string) => void,
 ) {
+  // o plugin é um só no Android: cada escuta ganha um número, e só a mais nova pode parar o microfone
+  const minha = ++geracaoVoz
   let ativo = true
   const handles: PluginListenerHandle[] = []
+  const guardar = (h: PluginListenerHandle) => { if (ativo) handles.push(h); else h.remove() }
   ;(async () => {
-    handles.push(await VozLocal.addListener('texto', d => ativo && aoTexto(d.texto, d.final, d.frase)))
-    handles.push(await VozLocal.addListener('aviso', d => aoErro?.(d.mensagem)))
+    guardar(await VozLocal.addListener('texto', d => ativo && aoTexto(d.texto, d.final, d.frase)))
+    guardar(await VozLocal.addListener('aviso', d => ativo && aoErro?.(d.mensagem)))
+    if (!ativo) return
     try {
       const r = await VozLocal.iniciar({ idioma: 'pt-BR' })
-      if (!ativo) { VozLocal.parar().catch(() => {}); return }
+      if (!ativo) { if (minha === geracaoVoz) VozLocal.parar().catch(() => {}); return }
       aoInfo?.(r.noAparelho ? 'reconhecendo no aparelho' : 'reconhecendo online')
       if (!r.noAparelho) VozLocal.baixarIdioma().catch(() => {})
     } catch (e) {
-      aoErro?.((e as Error).message || 'Reconhecimento de voz indisponível.')
+      if (ativo) aoErro?.((e as Error).message || 'Reconhecimento de voz indisponível.')
     }
   })()
   return () => {
     ativo = false
-    VozLocal.parar().catch(() => {})
+    if (minha === geracaoVoz) VozLocal.parar().catch(() => {})
     handles.forEach(h => h.remove())
   }
 }

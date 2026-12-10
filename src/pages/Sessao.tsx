@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { MidiaExercicio } from '../components/Midia'
 import { ExercicioInfo } from '../components/ExercicioInfo'
 import { Icone } from '../components/Icone'
 import { SeletorExercicio } from '../components/SeletorExercicio'
@@ -103,18 +104,41 @@ function SessaoAtiva({ s }: { s: TSessao }) {
       fala(n ? `${n} repetições. Descansa.` : 'Descansa.')
     },
     pular: () => { if (s.fase === 'descanso' && travar()) fimDescanso(s) },
-    tocar: () => {
-      if (s.fase !== 'execucao') return
-      const n = reps + 1
-      setReps(n)
-      navigator.vibrate?.(30)
-      salvarReps(s.id, n)
-    },
   }
   const acoesRef = useRef(acoes)
   acoesRef.current = acoes
   const sRef = useRef(s)
   sRef.current = s
+
+  /* ---- bipe de ritmo: um bipe = uma repetição; na meta a série termina sozinha ---- */
+  const ritmo = cfg.ritmo ?? 3
+  const comBipe = s.fase === 'execucao' && ex?.tipo === 'reps' && ritmo > 0 && !!item
+  const [contagem, setContagem] = useState(0)
+  useEffect(() => {
+    if (!comBipe || !item) return
+    const alvo = item.alvo
+    let t: ReturnType<typeof setTimeout>
+    const proximo = () => {
+      const k = Math.floor((Date.now() - s.faseInicio) / (ritmo * 1000)) // reps já feitas
+      setContagem(Math.min(k, alvo))
+      if (k >= alvo) return
+      const quando = s.faseInicio + (k + 1) * ritmo * 1000
+      t = setTimeout(() => {
+        const n = k + 1
+        setContagem(n)
+        setReps(n)
+        if (n >= alvo) {
+          bipe(2, 990)
+          setTimeout(() => acoesRef.current.parar(), 500)
+        } else {
+          bipe(1, n === alvo - 1 ? 990 : 780)
+          proximo()
+        }
+      }, Math.max(0, quando - Date.now()))
+    }
+    proximo()
+    return () => clearTimeout(t)
+  }, [comBipe, s.faseInicio, ritmo, item?.alvo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---- fim automático do descanso + bipes 3-2-1 ---- */
   const ultimoBipe = useRef(-1)
@@ -167,7 +191,6 @@ function SessaoAtiva({ s }: { s: TSessao }) {
         if (c.tipo === 'iniciar') a.iniciar()
         else if (c.tipo === 'parar') a.parar()
         else if (c.tipo === 'pular') a.pular()
-        else if (c.tipo === 'mais') a.tocar()
         else if (c.tipo === 'encerrar') setConfirmar(true)
         else if (c.tipo === 'reps') {
           if (atual.fase === 'execucao') { setReps(c.n); salvarReps(atual.id, c.n) }
@@ -212,7 +235,7 @@ function SessaoAtiva({ s }: { s: TSessao }) {
       </div>
       {cfg.voz && (
         <p className="peq sub" style={{ margin: 0 }}>
-          <span className="voz-ind">ouvindo</span> “começar”, “parar”, “pular”, “fiz 12”{ouvido && <> · ouvi: “{ouvido}”</>}
+          <span className="voz-ind">ouvindo</span> “começar”, “parar”, “pular”{ouvido && <> · ouvi: “{ouvido}”</>}
         </p>
       )}
       {erroVoz && <p className="peq" style={{ color: 'var(--vermelho)' }}>{erroVoz}</p>}
@@ -241,32 +264,42 @@ function SessaoAtiva({ s }: { s: TSessao }) {
             <div className="enorme" style={{ color: 'var(--azul)' }}>{relogio(Math.max(0, restante))}</div>
             <div className="barra mt"><div style={{ width: Math.min(100, ((s.descansoAlvo - restante) / (s.descansoAlvo || 1)) * 100) + '%', background: 'var(--azul)' }} /></div>
             {item && ex && <p className="sub mt">A seguir: <b style={{ color: 'var(--texto)' }}>{ex.nome}</b> · série {item.feitas.length + 1} de {item.series}</p>}
+            {item && ex && item.feitas.length === 0 && <MidiaExercicio ex={ex} />}
             {ajusteUltima}
           </>
         )}
 
         {item && ex && !acabou && s.fase !== 'descanso' && (
           <>
+            <MidiaExercicio ex={ex} />
             <div className="rotulo">Exercício {s.idx + 1} de {s.itens.length}</div>
             <div className="titulo-heroi">{ex.nome}</div>
             <div className="pontos">
               {Array.from({ length: item.series }, (_, i) => <i key={i} className={i < item.feitas.length ? 'on' : i === item.feitas.length ? 'atual' : ''} />)}
             </div>
             <div className="sub">Série {Math.min(item.feitas.length + 1, item.series)} de {item.series} · meta {item.alvo}{un}</div>
-            <button className="link" style={{ marginTop: 6 }} onClick={() => setVerInfo(true)}>Como fazer</button>
+            <button className="link" style={{ marginTop: 6 }} onClick={() => setVerInfo(true)}>Ver passo a passo</button>
 
             {s.fase === 'execucao' && (
-              ex.tipo === 'reps' ? (
-                <div className="toque mt" onClick={acoes.tocar}>
-                  <div className="enorme">{reps}</div>
-                  <div className="sub">toque a cada repetição · {relogio(decorrido)}</div>
+              comBipe ? (
+                <div className="mt">
+                  <div className="enorme" style={{ color: 'var(--pri)' }}>{contagem}<span className="sub" style={{ fontSize: '1.6rem' }}> / {item.alvo}</span></div>
+                  <div className="sub peq">uma repetição a cada bipe · {relogio(decorrido)}</div>
                 </div>
               ) : (
                 <div className="mt">
-                  <div className="enorme" style={{ color: 'var(--pri)' }}>{relogio(decorrido)}</div>
-                  <div className="mt"><Barra valor={decorrido} max={item.alvo} /></div>
+                  <div className="enorme" style={{ color: 'var(--pri)', fontSize: '3.2rem' }}>{relogio(decorrido)}</div>
+                  {ex.tipo === 'tempo' && <div className="mt"><Barra valor={decorrido} max={item.alvo} /></div>}
                 </div>
               )
+            )}
+            {ex.tipo === 'reps' && (
+              <div className="ritmo">
+                <span className="sub peq">Bipe</span>
+                {[0, 2, 3, 4, 5].map(r => (
+                  <button key={r} className={'chip' + (ritmo === r ? ' on' : '')} onClick={() => salvarConfig({ ritmo: r })}>{r ? r + 's' : 'sem'}</button>
+                ))}
+              </div>
             )}
           </>
         )}
