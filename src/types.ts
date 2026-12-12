@@ -156,4 +156,6 @@ export interface Config {
   ultimoBackup?: number
   /** desde quando o plano semanal atual vale (para contar as semanas até trocar de treino) */
   planoInicio?: string
+  /** programa sugerido em uso (área Sugestões) */
+  programa?: { id: string; nome: string; semanas: number }
 }

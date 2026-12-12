@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { DadosAparelho } from '../components/DadosAparelho'
 import { CampoNumero, Topo } from '../components/ui'
 import { EQUIPAMENTOS } from '../data/exercicios'
 import { salvarConfig, useConfig, usePesoAtual } from '../db'
@@ -95,6 +96,8 @@ export default function Perfil() {
         <label className="check"><input type="checkbox" checked={cfg.voz} disabled={!vozSuportada()} onChange={e => set({ voz: e.target.checked })} /> Comandos de voz durante o treino {vozSuportada() ? '' : '(não suportado neste navegador)'}</label>
         <p className="sub peq">Comandos: “começar”, “parar”/“terminei”, “pular”, “fiz 12”, “encerrar treino”. Funciona no Chrome (Android) e precisa de internet para reconhecer a fala.</p>
       </div>
+
+      <DadosAparelho />
 
       <div className="card col">
         <h3>Backup</h3>

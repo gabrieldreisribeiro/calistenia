@@ -5,6 +5,7 @@ import { Icone } from '../components/Icone'
 import { Modal } from '../components/ui'
 import { db, useConfig, useSessaoAtiva } from '../db'
 import { statusCheckin } from '../lib/checkin'
+import { statusPrograma } from '../lib/programa'
 import { DIAS_LETRA, DIAS_NOME, diaSemana, feitoHoje, minutos, semanaDoPlano, sigla, tempoTreino, temPlano, treinosDoDia } from '../lib/plano'
 import { iniciarSessao } from '../lib/sessao'
 import { dataISO, inicioSemana, relogio } from '../lib/util'
@@ -42,7 +43,12 @@ export default function Home() {
 
   const st = statusCheckin(cfg.inicio, checkins)
   const semBackup = !cfg.ultimoBackup || Date.now() - cfg.ultimoBackup > 14 * 86400000
-  const aviso = !st.configurado
+  const prog = statusPrograma(cfg, semanaDoPlano(cfg.planoInicio))
+  const aviso = prog?.trocar
+    ? { to: '/treino/sugestoes', icone: 'livro' as const, txt: `Hora de trocar de treino (${prog.semanas} semanas feitas)${prog.proximo ? ': ' + prog.proximo.nome : ''}` }
+    : !treinos.some(t => t.dias?.length) && !sessoes.length
+      ? { to: '/treino/sugestoes', icone: 'livro' as const, txt: 'Ver sugestões de treino para iniciantes' }
+      : !st.configurado
     ? { to: '/evolucao', icone: 'calendario' as const, txt: 'Ativar check-in semanal (foto e peso)' }
     : st.pendente
       ? { to: '/evolucao/checkin', icone: 'camera' as const, txt: `Check-in da semana ${st.semana + 1}` }
@@ -126,7 +132,7 @@ export default function Home() {
         </div>
         <div className="sub peq centro">
           {plano
-            ? <>{nSemana} de {previstosSemana} {previstosSemana === 1 ? 'treino' : 'treinos'} esta semana{semanaPlano > 0 && <> · semana {semanaPlano} do plano</>}</>
+            ? <>{nSemana} de {previstosSemana} {previstosSemana === 1 ? 'treino' : 'treinos'} esta semana{semanaPlano > 0 && <> · semana {semanaPlano}{prog ? ` de ${prog.semanas}` : ''} do plano</>}</>
             : <>Sem plano semanal · <span style={{ color: 'var(--pri)' }}>toque para montar</span></>}
         </div>
       </Link>

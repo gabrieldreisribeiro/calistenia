@@ -83,7 +83,10 @@ export default function Treinos() {
       {/* treinos */}
       <div className="entre" style={{ marginTop: 24, marginBottom: 10 }}>
         <div className="secao" style={{ margin: 0 }}>Meus treinos</div>
-        <Link className="btn mini" to="/treino/novo"><Icone nome="mais" tam={16} /> Novo</Link>
+        <div className="linha" style={{ gap: 6 }}>
+          <Link className="btn mini" to="/treino/sugestoes"><Icone nome="livro" tam={16} /> Sugestões</Link>
+          <Link className="btn mini" to="/treino/novo"><Icone nome="mais" tam={16} /> Novo</Link>
+        </div>
       </div>
       <div className="card lista" style={{ padding: '4px 16px' }}>
         {treinos.map(t => {

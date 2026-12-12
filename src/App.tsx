@@ -18,6 +18,7 @@ import Refeicoes from './pages/Refeicoes'
 import Sessao from './pages/Sessao'
 import SessaoDetalhe from './pages/SessaoDetalhe'
 import TreinoEditor from './pages/TreinoEditor'
+import Sugestoes from './pages/Sugestoes'
 import Treinos from './pages/Treinos'
 
 // 4 abas: a biblioteca de exercícios fica dentro de Treino
@@ -46,6 +47,7 @@ export default function App() {
           <Route path="/perfil" element={<Perfil />} />
           <Route path="/treino" element={<Treinos />} />
           <Route path="/treino/novo" element={<TreinoEditor />} />
+          <Route path="/treino/sugestoes" element={<Sugestoes />} />
           <Route path="/treino/editar/:id" element={<TreinoEditor />} />
           <Route path="/treino/sessao" element={<Sessao />} />
           <Route path="/treino/historico" element={<Historico />} />

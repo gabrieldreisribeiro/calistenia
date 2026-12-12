@@ -13,12 +13,17 @@ function blobParaDataURL(b: Blob): Promise<string> {
   })
 }
 
-export async function exportarBackup() {
+/** todo o banco (com as fotos) num texto JSON */
+export async function gerarBackupJSON() {
   const dados: Record<string, unknown[]> = {}
   for (const t of TABELAS) dados[t] = await db.table(t).toArray()
   const fotos = await db.fotos.toArray()
   dados.fotos = await Promise.all(fotos.map(async f => ({ ...f, blob: await blobParaDataURL(f.blob) })))
-  const json = JSON.stringify({ app: 'calistenia', versao: 1, data: new Date().toISOString(), dados })
+  return JSON.stringify({ app: 'calistenia', versao: 1, data: new Date().toISOString(), dados })
+}
+
+export async function exportarBackup() {
+  const json = await gerarBackupJSON()
   if (ehApp()) {
     await compartilharArquivo(`calistenia-backup-${hoje()}.json`, json)
     await salvarConfig({ ultimoBackup: Date.now() })
@@ -34,7 +39,12 @@ export async function exportarBackup() {
 }
 
 export async function importarBackup(arquivo: File) {
-  const obj = JSON.parse(await arquivo.text())
+  await restaurarBackupTexto(await arquivo.text())
+}
+
+/** substitui todos os dados pelos do backup */
+export async function restaurarBackupTexto(texto: string) {
+  const obj = JSON.parse(texto)
   if (obj?.app !== 'calistenia' || !obj.dados) throw new Error('Arquivo não é um backup deste app.')
   const d = obj.dados as Record<string, unknown[]>
   // converte as fotos ANTES da transação (fetch dentro dela encerraria a transação)

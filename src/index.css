@@ -279,3 +279,10 @@ button.item.item-btn:last-child { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) { .thumb-ex .thumb-fim { animation: none; opacity: 0; } }
 .ritmo { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 14px; }
 .ritmo .chip { padding: 5px 10px; font-size: 0.78rem; }
+
+/* sugestões: faixa da semana do programa */
+.prog-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.prog-semana div { background: var(--card2); border-radius: 8px; padding: 5px 0; text-align: center; color: var(--sub); }
+.prog-semana div span { display: block; font-size: 0.65rem; }
+.prog-semana div b { font-size: 0.95rem; }
+.prog-semana div.on { background: var(--pri); color: var(--pri-txt); }
